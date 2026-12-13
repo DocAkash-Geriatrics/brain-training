@@ -1,0 +1,9 @@
+PASS MoCA-only pathway: full 8-step workflow issues a code; the device registers with it and receives no scores code KHUM0ON7
+PASS Invalid MoCA values are rejected at the interface and the workflow does not continue 
+FAIL CANTAB PDF import: local extraction, identifiers discarded, verification required before activation identifiers not stored @line 7
+PASS A new PDF clears every previous CANTAB field (no mixing of reports) 
+PASS Confirmed CANTAB-only programme can be approved; follow-up adds a new dated record without overwriting baseline 
+PASS 10.3 MoCA-only: profile review shows a MoCA-supported recall concern; plan editor; approval; device follows the programme code K14SX56C
+PASS 10.3 NO_ELIGIBLE_ACTIVITY: excluding every game blocks activation with a clinician message 
+PASS 10.3 synthetic patients A–T load; discordance (H) is shown for review; plan revision needs re-approval 
+CLINICIAN PASSED 7 of 8

@@ -6,7 +6,7 @@ import * as store from '../core/store.js';
 import { makeRecord } from './records.js';
 
 const KEY = 'bts10:clinicdb';
-const LISTS = ['profiles', 'status', 'assessments', 'cognitiveProfiles', 'suggestions', 'approvals', 'programmes', 'reviews', 'flags', 'durationTransitions', 'goals', 'resolutions', 'codes', 'discontinuations'];
+const LISTS = ['profiles', 'status', 'assessments', 'cognitiveProfiles', 'suggestions', 'approvals', 'programmes', 'reviews', 'flags', 'durationTransitions', 'goals', 'resolutions', 'codes', 'discontinuations', 'schedules', 'pauses'];
 export function db() { return store.get(KEY, null) || { schema: 'clinicdb-1', participants: {}, settings: {} }; }
 const save = d => store.set(KEY, d);
 export function reset() { store.del(KEY); }

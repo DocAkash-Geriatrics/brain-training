@@ -22,5 +22,5 @@ export async function register(page, { code = 'DEMOSUP1', name = 'Kamla', langua
   await page.getByRole('button', { name: /^Continue$|^आगे$/ }).click();
   await page.locator('[data-tc="1"]').first().click();
   await page.getByRole('button', { name: /home page|होम पेज/ }).click();
-  await page.waitForSelector('text=/Today|आज की/');
+  await page.waitForSelector('text=/Today|आज की|How are you feeling|आज आप कैसा|rest day|आराम का दिन|programme starts|कार्यक्रम .* से शुरू/');
 }

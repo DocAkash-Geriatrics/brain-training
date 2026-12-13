@@ -212,3 +212,23 @@ fieldset { border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px
 .code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 30px; font-weight: 800; letter-spacing: .08em; }
 .pill { display: inline-block; border-radius: 999px; padding: 1px 10px; font-size: 13px; font-weight: 700; border: 1.5px solid currentColor; }
 .chartbox svg { max-width: 100%; height: auto; }
+
+/* ---------- 10.4: programme home and longitudinal dashboard ---------- */
+.weeklabel { font-weight: 700; color: var(--accent); margin: 0; font-size: 1.05em; }
+.week .rest { opacity: .65; }
+.actname { letter-spacing: .04em; }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 18px; }
+.chart { margin: 0; min-width: 0; }
+.chart figcaption { font-size: .9em; margin-bottom: 4px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.chart .lg { display: inline-flex; align-items: center; gap: 4px; color: var(--ink2); font-size: .9em; }
+.chart .lg i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.kv { display: grid; grid-template-columns: minmax(140px, max-content) 1fr; gap: 4px 14px; margin: 0; }
+.kv dt { color: var(--ink2); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 560px) { .kv { grid-template-columns: 1fr; } .kv dd { margin-bottom: 6px; } }
+.hbars { display: grid; gap: 6px; }
+.hb { display: grid; grid-template-columns: minmax(90px, 32%) 1fr auto; gap: 8px; align-items: center; font-size: .88em; }
+.hbl { min-width: 0; overflow-wrap: anywhere; }
+.hbt { height: 12px; background: var(--surface2, #eee); border-radius: 3px; overflow: hidden; }
+.hbt i { display: block; height: 100%; }
+.hbv { color: var(--ink2); white-space: nowrap; }

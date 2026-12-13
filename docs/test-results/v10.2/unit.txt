@@ -1,0 +1,382 @@
+TAP version 13
+# Subtest: values: empty input is missing, never zero; zero stays zero
+ok 1 - values: empty input is missing, never zero; zero stays zero
+  ---
+  duration_ms: 1.873704
+  type: 'test'
+  ...
+# Subtest: MoCA level A: total only; no section values invented
+ok 2 - MoCA level A: total only; no section values invented
+  ---
+  duration_ms: 0.568581
+  type: 'test'
+  ...
+# Subtest: MoCA: totals outside 0–30, sections above maximum, negative and non-integer sections are rejected
+ok 3 - MoCA: totals outside 0–30, sections above maximum, negative and non-integer sections are rejected
+  ---
+  duration_ms: 0.306498
+  type: 'test'
+  ...
+# Subtest: MoCA: complete sections → unadjusted subtotal; one education point for ≤12 years, capped at 30, never twice
+ok 4 - MoCA: complete sections → unadjusted subtotal; one education point for ≤12 years, capped at 30, never twice
+  ---
+  duration_ms: 1.771226
+  type: 'test'
+  ...
+# Subtest: MoCA: the education point is never assigned to a section
+ok 5 - MoCA: the education point is never assigned to a section
+  ---
+  duration_ms: 0.277236
+  type: 'test'
+  ...
+# Subtest: MoCA: partial sections → "Partial assessment — total cannot be calculated", no subtotal out of 30
+ok 6 - MoCA: partial sections → "Partial assessment — total cannot be calculated", no subtotal out of 30
+  ---
+  duration_ms: 0.161481
+  type: 'test'
+  ...
+# Subtest: MoCA: reported total compared with calculated; discrepancy flagged
+ok 7 - MoCA: reported total compared with calculated; discrepancy flagged
+  ---
+  duration_ms: 0.281011
+  type: 'test'
+  ...
+# Subtest: MoCA MIS: 3×free + 2×category + 1×multiple choice; maximum 15
+ok 8 - MoCA MIS: 3×free + 2×category + 1×multiple choice; maximum 15
+  ---
+  duration_ms: 0.407049
+  type: 'test'
+  ...
+# Subtest: MoCA MIS validation: sum > 5, negative, mismatch with delayed recall, incomplete, reported discrepancy
+ok 9 - MoCA MIS validation: sum > 5, negative, mismatch with delayed recall, incomplete, reported discrepancy
+  ---
+  duration_ms: 0.486839
+  type: 'test'
+  ...
+# Subtest: MoCA: other versions need a description; Hindi version is supported
+ok 10 - MoCA: other versions need a description; Hindi version is supported
+  ---
+  duration_ms: 0.319001
+  type: 'test'
+  ...
+# Subtest: CANTAB: displayed percentile and tied range are stored separately; no midpoint
+ok 11 - CANTAB: displayed percentile and tied range are stored separately; no midpoint
+  ---
+  duration_ms: 0.685721
+  type: 'test'
+  ...
+# Subtest: CANTAB: percentile direction preserved for error and latency measures (never reversed)
+ok 12 - CANTAB: percentile direction preserved for error and latency measures (never reversed)
+  ---
+  duration_ms: 0.11633
+  type: 'test'
+  ...
+# Subtest: CANTAB validation: percentile outside 0–100, reversed range, percentile outside its range, wrong unit, malformed
+ok 13 - CANTAB validation: percentile outside 0–100, reversed range, percentile outside its range, wrong unit, malformed
+  ---
+  duration_ms: 0.45861
+  type: 'test'
+  ...
+# Subtest: CANTAB: range crossing a class boundary is flagged; boundary values are ambiguous, not silently assigned
+ok 14 - CANTAB: range crossing a class boundary is flagged; boundary values are ambiguous, not silently assigned
+  ---
+  duration_ms: 0.207461
+  type: 'test'
+  ...
+# Subtest: CANTAB: 50th percentile is Average, not a deficit; report term kept over boundary-derived term
+ok 15 - CANTAB: 50th percentile is Average, not a deficit; report term kept over boundary-derived term
+  ---
+  duration_ms: 0.088596
+  type: 'test'
+  ...
+# Subtest: CANTAB: unverified values are pending verification; missing measures stay missing; not assessed stays not assessed
+ok 16 - CANTAB: unverified values are pending verification; missing measures stay missing; not assessed stays not assessed
+  ---
+  duration_ms: 0.257767
+  type: 'test'
+  ...
+# Subtest: CANTAB text extraction: five measures + date only; identifiers discarded
+ok 17 - CANTAB text extraction: five measures + date only; identifiers discarded
+  ---
+  duration_ms: 1.602883
+  type: 'test'
+  ...
+# Subtest: Records: immutable, versioned, with provenance and app/algorithm versions
+ok 18 - Records: immutable, versioned, with provenance and app/algorithm versions
+  ---
+  duration_ms: 0.239977
+  type: 'test'
+  ...
+# Subtest: Clinical profile: category required (never inferred); pseudonym only; optional scales range-checked, no cut-offs
+ok 19 - Clinical profile: category required (never inferred); pseudonym only; optional scales range-checked, no cut-offs
+  ---
+  duration_ms: 0.477284
+  type: 'test'
+  ...
+# Subtest: Shape Space: 2,000 generated rotation and odd-one-out puzzles each have exactly one valid answer
+ok 20 - Shape Space: 2,000 generated rotation and odd-one-out puzzles each have exactly one valid answer
+  ---
+  duration_ms: 195.563686
+  type: 'test'
+  ...
+# Subtest: Shape Space: generated shapes are chiral and have no rotational symmetry
+ok 21 - Shape Space: generated shapes are chiral and have no rotational symmetry
+  ---
+  duration_ms: 8.717281
+  type: 'test'
+  ...
+# Subtest: Hindi/Hinglish matching: Devanagari, transliteration and spelling variants
+ok 22 - Hindi/Hinglish matching: Devanagari, transliteration and spelling variants
+  ---
+  duration_ms: 0.986706
+  type: 'test'
+  ...
+# Subtest: Medicine box: no real medicine names anywhere in the v10 source; banner text is exact
+ok 23 - Medicine box: no real medicine names anywhere in the v10 source; banner text is exact
+  ---
+  duration_ms: 1.325201
+  type: 'test'
+  ...
+# Subtest: Stay Safe: 8 scenario types, fictional numbers and non-working links only
+ok 24 - Stay Safe: 8 scenario types, fictional numbers and non-working links only
+  ---
+  duration_ms: 0.419075
+  type: 'test'
+  ...
+# Subtest: v9 migration: old profile and history become a legacy account; consent asked again; originals untouched
+ok 25 - v9 migration: old profile and history become a legacy account; consent asked again; originals untouched
+  ---
+  duration_ms: 0.539677
+  type: 'test'
+  ...
+# Subtest: shared device: accounts are separate
+ok 26 - shared device: accounts are separate
+  ---
+  duration_ms: 0.443786
+  type: 'test'
+  ...
+# Subtest: difficulty: ≥80% chance-adjusted goes up, 60–79% holds, <60% goes down
+ok 27 - difficulty: ≥80% chance-adjusted goes up, 60–79% holds, <60% goes down
+  ---
+  duration_ms: 0.940155
+  type: 'test'
+  ...
+# Subtest: difficulty: accounts for chance (50% chance tasks)
+ok 28 - difficulty: accounts for chance (50% chance tasks)
+  ---
+  duration_ms: 0.225592
+  type: 'test'
+  ...
+# Subtest: difficulty: too few trials -> insufficient, no change
+ok 29 - difficulty: too few trials -> insufficient, no change
+  ---
+  duration_ms: 0.112142
+  type: 'test'
+  ...
+# Subtest: difficulty: three consecutive misses trigger the help offer
+ok 30 - difficulty: three consecutive misses trigger the help offer
+  ---
+  duration_ms: 0.150019
+  type: 'test'
+  ...
+# Subtest: difficulty: level saved per mode; clinician override wins
+ok 31 - difficulty: level saved per mode; clinician override wins
+  ---
+  duration_ms: 0.459306
+  type: 'test'
+  ...
+# Subtest: scoring: Quick Look threshold is MISSING when accuracy is poor (v9 bug: 1/24 still gave a threshold)
+ok 32 - scoring: Quick Look threshold is MISSING when accuracy is poor (v9 bug: 1/24 still gave a threshold)
+  ---
+  duration_ms: 0.473134
+  type: 'test'
+  ...
+# Subtest: scoring: a settled staircase gives a threshold; interrupted displays are excluded
+ok 33 - scoring: a settled staircase gives a threshold; interrupted displays are excluded
+  ---
+  duration_ms: 0.28134
+  type: 'test'
+  ...
+# Subtest: scoring: switch cost needs ≥5 correct of each type; negative cost kept
+ok 34 - scoring: switch cost needs ≥5 correct of each type; negative cost kept
+  ---
+  duration_ms: 0.43647
+  type: 'test'
+  ...
+# Subtest: scoring: span "not established" instead of zero
+ok 35 - scoring: span "not established" instead of zero
+  ---
+  duration_ms: 0.386743
+  type: 'test'
+  ...
+# Subtest: scoring: pattern partial credit
+ok 36 - scoring: pattern partial credit
+  ---
+  duration_ms: 0.84302
+  type: 'test'
+  ...
+# Subtest: rng: seeded sequences are reproducible
+ok 37 - rng: seeded sequences are reproducible
+  ---
+  duration_ms: 0.220858
+  type: 'test'
+  ...
+# Subtest: missing values are never zero
+ok 38 - missing values are never zero
+  ---
+  duration_ms: 0.097421
+  type: 'test'
+  ...
+# Subtest: F1 audit reproduction: L4 + "Too difficult" → L3 even when performance says "up"
+ok 39 - F1 audit reproduction: L4 + "Too difficult" → L3 even when performance says "up"
+  ---
+  duration_ms: 1.085949
+  type: 'test'
+  ...
+# Subtest: F1 two successive "Too difficult" check-ins: L4 → L3 → L2 (never back up)
+ok 40 - F1 two successive "Too difficult" check-ins: L4 → L3 → L2 (never back up)
+  ---
+  duration_ms: 0.724915
+  type: 'test'
+  ...
+# Subtest: F1 "Too difficult" at the easiest level: stays, offers alternatives
+ok 41 - F1 "Too difficult" at the easiest level: stays, offers alternatives
+  ---
+  duration_ms: 0.158077
+  type: 'test'
+  ...
+# Subtest: F1 "Too difficult" respects the clinician minimum
+ok 42 - F1 "Too difficult" respects the clinician minimum
+  ---
+  duration_ms: 0.108307
+  type: 'test'
+  ...
+# Subtest: F1 "A little tired" never increases; a performance decrease is still allowed
+ok 43 - F1 "A little tired" never increases; a performance decrease is still allowed
+  ---
+  duration_ms: 0.153066
+  type: 'test'
+  ...
+# Subtest: F1 break or help choice never increases
+ok 44 - F1 break or help choice never increases
+  ---
+  duration_ms: 0.090856
+  type: 'test'
+  ...
+# Subtest: F1 stop has top priority and changes nothing
+ok 45 - F1 stop has top priority and changes nothing
+  ---
+  duration_ms: 0.196852
+  type: 'test'
+  ...
+# Subtest: F1 "Comfortable" lets automatic progression apply, within clinician maximum
+ok 46 - F1 "Comfortable" lets automatic progression apply, within clinician maximum
+  ---
+  duration_ms: 0.137298
+  type: 'test'
+  ...
+# Subtest: F1 mid-block "easier" request lowers by exactly one step; comprehension simplification goes to the minimum
+ok 47 - F1 mid-block "easier" request lowers by exactly one step; comprehension simplification goes to the minimum
+  ---
+  duration_ms: 0.266413
+  type: 'test'
+  ...
+# Subtest: F1 fixed-level activities never move automatically
+ok 48 - F1 fixed-level activities never move automatically
+  ---
+  duration_ms: 0.311692
+  type: 'test'
+  ...
+# Subtest: F2 eight valid + two unusable correct trials → 8 in denominator, only valid correct in numerator
+ok 49 - F2 eight valid + two unusable correct trials → 8 in denominator, only valid correct in numerator
+  ---
+  duration_ms: 0.277697
+  type: 'test'
+  ...
+# Subtest: F2 all trials unusable / zero valid trials → insufficient, never an increase
+ok 50 - F2 all trials unusable / zero valid trials → insufficient, never an increase
+  ---
+  duration_ms: 0.209857
+  type: 'test'
+  ...
+# Subtest: F2 missing responses: omissions count as not correct; null outcomes are excluded
+ok 51 - F2 missing responses: omissions count as not correct; null outcomes are excluded
+  ---
+  duration_ms: 0.078107
+  type: 'test'
+  ...
+# Subtest: F2 speech-recognition failures are excluded, not counted as errors
+ok 52 - F2 speech-recognition failures are excluded, not counted as errors
+  ---
+  duration_ms: 0.057822
+  type: 'test'
+  ...
+# Subtest: F2 replayed trials stay eligible
+ok 53 - F2 replayed trials stay eligible
+  ---
+  duration_ms: 0.049958
+  type: 'test'
+  ...
+# Subtest: F2 caregiver-assisted responses are kept but excluded from automatic progression
+ok 54 - F2 caregiver-assisted responses are kept but excluded from automatic progression
+  ---
+  duration_ms: 0.049427
+  type: 'test'
+  ...
+# Subtest: F2 accuracy can never exceed 100%
+ok 55 - F2 accuracy can never exceed 100%
+  ---
+  duration_ms: 0.116406
+  type: 'test'
+  ...
+# Subtest: F3 chance adjustment with per-trial probabilities
+ok 56 - F3 chance adjustment with per-trial probabilities
+  ---
+  duration_ms: 0.135042
+  type: 'test'
+  ...
+# Subtest: F3 Quick Look: centre-only 0.5, star-only 0.125, combined 0.0625 (from the actual options)
+ok 57 - F3 Quick Look: centre-only 0.5, star-only 0.125, combined 0.0625 (from the actual options)
+  ---
+  duration_ms: 0.191509
+  type: 'test'
+  ...
+# Subtest: F3 free-recall and multi-select modes use no guessing correction
+ok 58 - F3 free-recall and multi-select modes use no guessing correction
+  ---
+  duration_ms: 0.085395
+  type: 'test'
+  ...
+# Subtest: F6 comprehension statuses are distinguished
+ok 59 - F6 comprehension statuses are distinguished
+  ---
+  duration_ms: 0.130089
+  type: 'test'
+  ...
+# Subtest: F6 automatic increases are withheld unless comprehension was demonstrated
+ok 60 - F6 automatic increases are withheld unless comprehension was demonstrated
+  ---
+  duration_ms: 0.077076
+  type: 'test'
+  ...
+# Subtest: Every game step that changes the task carries an explicit rule (demonstrated on first arrival)
+ok 61 - Every game step that changes the task carries an explicit rule (demonstrated on first arrival)
+  ---
+  duration_ms: 15.009964
+  type: 'test'
+  ...
+# Subtest: F2 self-counted fluency rounds are excluded (unverifiable), so they can never lower or raise the level
+ok 62 - F2 self-counted fluency rounds are excluded (unverifiable), so they can never lower or raise the level
+  ---
+  duration_ms: 0.10965
+  type: 'test'
+  ...
+1..62
+# tests 62
+# suites 0
+# pass 62
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 713.097488

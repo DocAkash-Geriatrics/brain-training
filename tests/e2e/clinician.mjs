@@ -59,10 +59,10 @@ await t('CANTAB PDF import: local extraction, identifiers discarded, verificatio
   assert(v['pal.percentile'] === '3' && v['pal.lo'] === '2' && v['pal.hi'] === '4' && v['pal.raw'] === '38', 'PAL extracted ' + JSON.stringify(v).slice(0, 200));
   assert(v['mts_att.raw'] === '-40', 'negative latency difference kept');
   assert((await p.inputValue('input[type=date]')) === '2026-03-14', 'assessment date');
-  const page = await p.content(); assert(!/Testy|1950|SYN-ZZ-999|Imaginary/.test(page), 'identifiers not shown');
+  const page = await p.content(); assert(!/Testy|01\/02\/1950|SYN-ZZ-999|Imaginary/.test(page), 'identifiers not shown');
   assert(await p.isVisible('text=not yet confirmed'), 'unconfirmed warning');
   await p.getByRole('button', { name: 'Save results and continue' }).click(); await p.waitForSelector('text=step 4 of 8');
-  const store = await p.evaluate(() => JSON.stringify(localStorage)); assert(!/Testy|1950|SYN-ZZ-999|Imaginary/.test(store), 'identifiers not stored');
+  const store = await p.evaluate(() => JSON.stringify(localStorage)); assert(!/Testy|01\/02\/1950|SYN-ZZ-999|Imaginary/.test(store), 'identifiers not stored: ' + (store.match(/.{40}(Testy|01\/02\/1950|SYN-ZZ-999|Imaginary).{20}/) || [''])[0]);
   for (const s of ['Save profile and continue', 'Continue', 'Continue to review']) { await p.getByRole('button', { name: s, exact: true }).click(); await p.waitForTimeout(200); }
   assert(await p.isVisible('text=Activation is blocked'), 'blocked while unverified');
   await fieldByLabel(p, 'Approving clinician').fill('AJ'); await p.getByRole('button', { name: 'Record decision' }).click(); await p.waitForTimeout(300);

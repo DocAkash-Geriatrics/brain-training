@@ -169,10 +169,14 @@ export function devicePlan(pid) {
     if (Object.keys(b).length) levelBounds[a.id] = b;
   }
   const weights = Object.fromEntries(['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm8'].map(g => [g, acts.some(a => a.game === g) ? 1 : 0]));
-  return Object.assign({ type: 'patient', label: cs.participant(pid).pseudonym, clinicalPid: pid, startTier: P.startTier, weights, levelOverride, levelBounds, active: true, paused: st && st.data.status === 'paused', supervision: st && st.data.status === 'caregiver_required' ? 'caregiver' : 'none',
+  const out = Object.assign({ type: 'patient', label: cs.participant(pid).pseudonym, clinicalPid: pid, startTier: P.startTier, weights, levelOverride, levelBounds, active: true, paused: st && st.data.status === 'paused', supervision: st && st.data.status === 'caregiver_required' ? 'caregiver' : 'none',
     schedule: { daysPerWeek: prog.data.dayMinutes.filter(m => m > 0).length, minutesPerSession: Math.max(...prog.data.dayMinutes) },
     programme: { version: prog.version, programmeId: prog.id, approvedAt: prog.data.approvedAt, allocationVersion: P.allocationVersion, schedulerVersion: prog.data.schedulerVersion, dayMinutes: prog.data.dayMinutes, startTier: P.startTier,
-      activities: acts.map(a => ({ id: a.id, game: a.game, mode: a.mode, category: a.category, domains: a.domains, timed: a.timed, eligible: true })), prefs: { budget: P.prefs.budget, timePressure: P.prefs.timePressure, responseMethods: P.prefs.responseMethods, caregiver: P.prefs.caregiver } } }, L.deviceExtras ? L.deviceExtras(pid, prog) : {});
+      activities: acts.map(a => ({ id: a.id, game: a.game, mode: a.mode, category: a.category, domains: a.domains, timed: a.timed, eligible: true })), prefs: { budget: P.prefs.budget, timePressure: P.prefs.timePressure, responseMethods: P.prefs.responseMethods, caregiver: P.prefs.caregiver } } });
+  const x = L.deviceExtras ? L.deviceExtras(pid, prog) : {};   // 10.4: schedule configuration, current minutes, pauses
+  if (x.programme) Object.assign(out.programme, x.programme);
+  if (x.schedule) out.schedule = x.schedule;
+  return out;
 }
 export async function issueCode(pid, key) {
   const st = cs.latest(pid, 'status'); if (!st || !ACTIVE_STATUSES.includes(st.data.status)) return { ok: false, error: 'Programme is not approved for practice' };

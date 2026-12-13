@@ -3,6 +3,9 @@
    → corrective learning → short in-between activity (never arithmetic) → delayed retrieval with semantic cue,
    then recognition → re-present the correct information. Recognition is never counted as independent recall. */
 import { h } from '../core/dom.js';
+import { makeRng } from '../core/rng.js';
+import * as store from '../core/store.js';
+import { localDateOf } from '../core/events.js';
 import { T, L } from '../core/i18n.js';
 import { art, face } from '../ui/art.js';
 import * as sc from '../core/scoring.js';
@@ -92,8 +95,11 @@ function buildItems(mode, n, rng) {
 
 /* ---------------- the learning cycle (one block) ---------------- */
 async function learningCycle(ctx, modeId, step) {
+  if (ctx.part === 'retrieve') return coordinatedRetrieve(ctx, modeId);
   const method = await chooseMethod(ctx);
-  const items = buildItems(modeId, step.items, ctx.rng);
+  /* coordinated sessions (spec §23): the learn part stores a seed so the later retrieve part rebuilds the same items */
+  const seed = ctx.part === 'learn' ? Math.floor(ctx.rng.next() * 2147483647) : null;
+  const items = buildItems(modeId, step.items, seed != null ? makeRng(seed) : ctx.rng);
   const results = [];
   /* 1. present */
   ctx.clock.setPhase('active');
@@ -112,6 +118,13 @@ async function learningCycle(ctx, modeId, step) {
   ctx.clearStage(); ctx.stage.appendChild(h('p', { class: 'big tip', text: L(STRAT[modeId]) })); ctx.say(L(STRAT[modeId])); await ctx.next(T('OK', 'ठीक है'));
   /* 3–4. immediate retrieval with corrective learning */
   for (const it of items) results.push(Object.assign({ when: 'immediate' }, await ladder(ctx, it, { method, phase: 'scored', allowCues: false, label: 'immediate' })));
+  if (ctx.part === 'learn') {
+    const pk = store.k(store.currentId(), 'pendingRecall');
+    store.set(pk, { mode: modeId, seed, n: step.items, learnedAt: Date.now(), localDate: localDateOf(Date.now()), method, sid: ctx.rec.sid });
+    ctx.rec.event('learning_stored', { mode: modeId, items: step.items });
+    ctx.clearStage(); ctx.stage.appendChild(h('p', { class: 'big', text: T('Well done. We will come back to these later today, after another activity.', 'शाबाश। किसी दूसरी गतिविधि के बाद आज हम इन पर लौटेंगे।') })); await ctx.next(T('OK', 'ठीक है'));
+    return results.map(r => ({ correct: r.level === 'independent', chance: 0, unusable: r.independentStatus === 'recognition_failed', excludeReason: r.independentStatus === 'recognition_failed' ? 'recognition_failed' : null, caregiver: r.source === 'caregiver' || undefined }));
+  }
   /* 5. in-between activity */
   ctx.clearStage(); ctx.stage.appendChild(h('p', { class: 'big', text: T('Now a short picture activity. Then we will come back to what you learned.', 'अब एक छोटी चित्र गतिविधि। फिर हम सीखी हुई बातों पर लौटेंगे।') })); await ctx.next(T('Start', 'शुरू करें'));
   await filler(ctx, step.items <= 2 ? 30 : 45);
@@ -120,6 +133,24 @@ async function learningCycle(ctx, modeId, step) {
   for (const it of items) results.push(Object.assign({ when: 'delayed' }, await ladder(ctx, it, { method, phase: 'scored', allowCues: true, label: 'delayed' })));
   /* return per-item results to the difficulty engine: independent delayed recall drives level changes */
   return results.filter(r => r.when === 'delayed').map(r => ({ correct: r.level === 'independent', chance: 0, unusable: r.independentStatus === 'recognition_failed', excludeReason: r.independentStatus === 'recognition_failed' ? 'recognition_failed' : null, caregiver: r.source === 'caregiver' || undefined }));
+}
+
+
+/* delayed retrieval in a later block of the session (or later in the day). The actual interval is always recorded and
+   classified, so incomparable intervals are never pooled as the same observation (spec §26). */
+export const INTERVALS = [[30 * 60e3, 'within_session'], [4 * 3600e3, 'same_day_short'], [24 * 3600e3, 'same_day_long']];
+export const intervalCategory = (ms, sameDay) => { for (const [lim, c] of INTERVALS) if (ms <= lim && (sameDay || c === 'within_session')) return c; return sameDay ? 'same_day_long' : 'next_day_or_later'; };
+async function coordinatedRetrieve(ctx, modeId) {
+  const pk = store.k(store.currentId(), 'pendingRecall'), pend = store.get(pk, null);
+  if (!pend || pend.mode !== modeId) { ctx.clearStage(); ctx.stage.appendChild(h('p', { class: 'big', text: T('There is nothing waiting to be recalled right now.', 'अभी याद करने के लिए कुछ बाक़ी नहीं है।') })); ctx.rec.event('delayed_retrieval_skipped', { reason: 'nothing_pending' }); await ctx.next(T('OK', 'ठीक है')); return []; }
+  const intervalMs = Date.now() - pend.learnedAt, sameDay = pend.localDate === localDateOf(Date.now()), cat = intervalCategory(intervalMs, sameDay);
+  ctx.rec.event('delayed_retrieval_interval', { mode: modeId, intervalMs, intervalCategory: cat, learnedSid: pend.sid });
+  const items = buildItems(modeId, pend.n, makeRng(pend.seed));
+  ctx.clearStage(); ctx.stage.appendChild(h('p', { class: 'big', text: T('Earlier you learned some things. What do you remember?', 'पहले आपने कुछ बातें सीखी थीं। आपको क्या याद है?') })); await ctx.next(T('Start', 'शुरू करें'));
+  const results = [];
+  for (const it of items) results.push(Object.assign({ when: 'delayed' }, await ladder(ctx, it, { method: pend.method || await chooseMethod(ctx), phase: 'scored', allowCues: true, label: 'delayed_' + cat })));
+  store.del(pk);
+  return results.map(r => ({ correct: r.level === 'independent', chance: 0, intervalCategory: cat, unusable: r.independentStatus === 'recognition_failed', excludeReason: r.independentStatus === 'recognition_failed' ? 'recognition_failed' : null }));
 }
 
 /* ---------------- spaced retrieval (one block) ---------------- */

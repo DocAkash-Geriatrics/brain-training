@@ -4,40 +4,40 @@ Status per specification section. ✅ implemented and tested · 🟡 implemented
 
 | § | Requirement | Release | Status | Evidence / notes |
 |---|---|---|---|---|
-| 1 | Background: 4 personalization dimensions; 24 weeks + maintenance; provisional rules; no diagnostic claims | 10.2–10.4 | ⏳ | |
-| 2 | Branch phase-2-personalization; 3 releases; separate commits; checklist; no main/Pages/production sheet; synthetic only | all | ⏳ | |
-| 3 | Clinician-entered categories; diagnosis/aetiology/severity/function/supervision separate; never inferred; supported-only restriction | 10.2 | ⏳ | |
-| 4 | Four pathways A MoCA-only (default), B CANTAB-only, C both, D general/function; missing stays missing; add results later; provenance | 10.2/10.3 | ⏳ | |
-| 5 | Clinician dashboard sections; separate from participant UI; 8-step new-participant workflow; optional assessments | 10.2 | ⏳ | |
-| 6 | Clinical profile fields; optional CDR/Lawton/Katz/GDS/CFS/caregiver burden; no cutoffs; 8 programme statuses | 10.2 | ⏳ | |
-| 7 | MoCA 8.1 EN/HI/other; levels A/B/C; education adjustment once; partial assessment message; MIS rules | 10.2 | ⏳ | |
-| 8 | CANTAB 5 measures; all stored fields; percentile direction & ranges preserved; configurable report boundaries; review prompts | 10.2 | ⏳ | |
-| 9 | CANTAB PDF local import; no identifiers kept; no third-party services; verification table; reset per report; manual fallback; synthetic fixtures | 10.2 | ⏳ | |
-| 10 | Central validation (UI + data); 7 value statuses; longitudinal dated entries; baseline never overwritten | 10.2 | ⏳ | |
-| 11 | New versioned transparent rule engine; legacy kept but not default; no global score; no 1−score/max; no worse-of | 10.3 | ⏳ | |
-| 12 | 10 domains with evidence fields and 10 descriptive statuses | 10.3 | ⏳ | |
-| 13 | MoCA-only linkages; MIS cue responsiveness → strategy; subsection < max = review candidate only; total-only general plan | 10.3 | ⏳ | |
-| 14 | CANTAB-only linkages; unmeasured ≠ normal; no double-counting MTS/SWM; sensory/motor prompt when speed+attention low | 10.3 | ⏳ | |
-| 15 | Combined evidence matrix cases 1–6; no averaging/worse-of; date-gap flag; clinician resolution | 10.3 | ⏳ | |
-| 16 | Strength-based hypotheses with reasons | 10.3 | ⏳ | |
-| 17 | Clinician priorities (7 levels); preferences, exclusions, time pressure, difficulty min/max/start, caregiver, response methods; approval; history | 10.3 | ⏳ | |
-| 18 | Weekly scheduling engine 40/25/15/20 configurable; redistribution; one budget category per block; zero-weight defect fixed; NO_ELIGIBLE_ACTIVITY | 10.3 | ⏳ | |
-| 19 | Daily availability; 24 weeks, 6 days/week default; configurable frequency/days/minutes/splits/rest/start/maintenance; pause/withdraw; no reset at week 24 | 10.4 | ⏳ | |
-| 20 | Editable duration templates per category; clinician approval; never auto-assigned from scores | 10.4 | ⏳ | |
-| 21 | Seven programme phases; calendar never forces harder/longer | 10.4 | ⏳ | |
-| 22 | Light / standard / extended day types; ceiling respected; shorter choice without negative feedback | 10.4 | ⏳ | |
-| 23 | Short blocks with rests; session coordinator for learning→delayed retrieval; safe stopping points | 10.4 | ⏳ | |
-| 24 | Daily readiness check (EN/HI); in-session check-ins; 10.1 overrides preserved; no fatigue inference from speed | 10.4 | ⏳ | |
-| 25 | Separate duration engine rules A–H; participant agreement; clinician limits; logged | 10.4 | ⏳ | |
-| 26 | Split sessions; cumulative daily counter; resumption; actual retrieval intervals | 10.4 | ⏳ | |
-| 27 | Prescribed vs optional free practice; adherence never > 100 % | 10.4 | ⏳ | |
-| 28 | Weekly scheduling and adherence formulas; N/A when nothing prescribed; historical denominators frozen; local dates | 10.4 | ⏳ | |
-| 29 | Simple patient home (week N, today's activity, shorter session, completion message, no guilt) | 10.4 | ⏳ | |
-| 30 | Clinician longitudinal dashboard with 8 charts; no composite score; game vs assessed cognition distinguished | 10.4 | ⏳ | |
-| 31 | Follow-up checkpoints baseline/2/6/12/18/24/maintenance; any pathway; version comparability warnings | 10.4 | ⏳ | |
-| 32 | Clinical review flags (workflow only) | 10.4 | ⏳ | |
-| 33 | Versioned longitudinal data structures; provenance; CSV/JSON exports; data dictionary; clinical vs device separation | 10.2–10.4 | ⏳ | |
-| 34 | Synthetic patients A–T | 10.3/10.4 | ⏳ | |
-| 35 | Tests: assessment, allocation, duration, longitudinal 52-week with injectable clock, offline/duplicates, day boundary/timezone, EN/HI browser, sizes | 10.2–10.4 | ⏳ | |
-| 36 | Deliverables per release + final comprehensive report | all | ⏳ | |
-| 37 | Execution: audit, branch, checklist, sequential releases, progress documentation | all | ⏳ | |
+| 1 | Background: 4 personalization dimensions; 24 weeks + maintenance; provisional rules; no diagnostic claims | 10.2–10.4 | ✅ | All rules labelled provisional (dashboard banner, ALGORITHMS.md); no diagnostic claims; 4 dimensions = domains/difficulty/duration/frequency |
+| 2 | Branch phase-2-personalization; 3 releases; separate commits; checklist; no main/Pages/production sheet; synthetic only | all | ✅ | Branch `phase-2-personalization`; three commits; main and GitHub Pages untouched; mock backend only; synthetic records only |
+| 3 | Clinician-entered categories; diagnosis/aetiology/severity/function/supervision separate; never inferred; supported-only restriction | 10.2 | ✅ | records.js CATEGORIES/SEVERITY/INDEPENDENCE/SUPERVISION; entered by the clinician, never inferred; supportedOnly honoured in eligibility and daily choices |
+| 4 | Four pathways A MoCA-only (default), B CANTAB-only, C both, D general/function; missing stays missing; add results later; provenance | 10.2/10.3 | ✅ | PATHWAYS A–D; MoCA-only default; activation checks only the chosen pathway; values.js keeps missing as missing; provenance on every record; browser tests for A and B |
+| 5 | Clinician dashboard sections; separate from participant UI; 8-step new-participant workflow; optional assessments | 10.2 | ✅ | clinician.js: 11 section cards + 8-step wizard (clinician.mjs tests); separate route #/clinic |
+| 6 | Clinical profile fields; optional CDR/Lawton/Katz/GDS/CFS/caregiver burden; no cutoffs; 8 programme statuses | 10.2 | ✅ | Profile fields + optional scales with range checks only; 8 PROGRAMME_STATUS values |
+| 7 | MoCA 8.1 EN/HI/other; levels A/B/C; education adjustment once; partial assessment message; MIS rules | 10.2 | ✅ | moca.js; assessment.test.mjs (levels, adjustment once, partial message, MIS rules); browser invalid-entry test |
+| 8 | CANTAB 5 measures; all stored fields; percentile direction & ranges preserved; configurable report boundaries; review prompts | 10.2 | ✅ | cantab.js; boundaries 5/25/45/55/80 per report format; range/percentile/unit checks; context prompts |
+| 9 | CANTAB PDF local import; no identifiers kept; no third-party services; verification table; reset per report; manual fallback; synthetic fixtures | 10.2 | ✅ | pdf-import.js with vendored pdf.js; identifiers discarded (tested with fake identifiers); no upload; clear on new report; manual fallback; synthetic PDFs |
+| 10 | Central validation (UI + data); 7 value statuses; longitudinal dated entries; baseline never overwritten | 10.2 | ✅ | Validation in UI and data layer; 7 statuses; dated, append-only assessments (follow-up test keeps baseline) |
+| 11 | New versioned transparent rule engine; legacy kept but not default; no global score; no 1−score/max; no worse-of | 10.3 | ✅ | profile-1.0/pers-1.0 replace alloc-v9-legacy for new programmes; legacy kept; tests assert no global score/1−score/max/worse-of |
+| 12 | 10 domains with evidence fields and 10 descriptive statuses | 10.3 | ✅ | catalogue.js 10 domains; profile statuses (10) |
+| 13 | MoCA-only linkages; MIS cue responsiveness → strategy; subsection < max = review candidate only; total-only general plan | 10.3 | ✅ | MOCA_LINKS; MIS cue responsiveness → cue-supported hypothesis; below-max = review candidate; total-only = note only (patient A) |
+| 14 | CANTAB-only linkages; unmeasured ≠ normal; no double-counting MTS/SWM; sensory/motor prompt when speed+attention low | 10.3 | ✅ | CANTAB_LINKS; not_assessed ≠ normal; MTS/SWM correlation notes (no double counting test); sensory/motor prompt |
+| 15 | Combined evidence matrix cases 1–6; no averaging/worse-of; date-gap flag; clinician resolution | 10.3 | ✅ | Evidence-matrix cases 1–6 (patients G, H, I); date-gap > 90 days flag; clinician resolutions stored |
+| 16 | Strength-based hypotheses with reasons | 10.3 | ✅ | hypotheses() with reasons (patient F) |
+| 17 | Clinician priorities (7 levels); preferences, exclusions, time pressure, difficulty min/max/start, caregiver, response methods; approval; history | 10.3 | ✅ | 7 priority levels; prefs; approval required; suggestion, resolution and programme history kept (browser test) |
+| 18 | Weekly scheduling engine 40/25/15/20 configurable; redistribution; one budget category per block; zero-weight defect fixed; NO_ELIGIBLE_ACTIVITY | 10.3 | ✅ | scheduler.js; redistribution reported; NO_ELIGIBLE (patient O, browser test); zero-weight fix |
+| 19 | Daily availability; 24 weeks, 6 days/week default; configurable frequency/days/minutes/splits/rest/start/maintenance; pause/withdraw; no reset at week 24 | 10.4 | ✅ | programme.js config (3–7 days, preferred days, minutes, splits, 7th day, start, maintenance); pauses; discontinuation date; maintenance after week 24 (52-week simulation) |
+| 20 | Editable duration templates per category; clinician approval; never auto-assigned from scores | 10.4 | ✅ | TEMPLATES suggested from function/support; schedule 'proposed' until confirmed; never from scores (suggestTemplate test) |
+| 21 | Seven programme phases; calendar never forces harder/longer | 10.4 | ✅ | PHASES; phaseBudget/phaseActivities change content only; difficulty and minutes untouched by the calendar |
+| 22 | Light / standard / extended day types; ceiling respected; shorter choice without negative feedback | 10.4 | ✅ | DAY_TYPES; ceiling respected; shorter-session choice without negative feedback (browser test) |
+| 23 | Short blocks with rests; session coordinator for learning→delayed retrieval; safe stopping points | 10.4 | ✅ | ~4-minute blocks; familiar first; learn → delayed retrieval coordinator (unit + browser test); stopping between blocks |
+| 24 | Daily readiness check (EN/HI); in-session check-ins; 10.1 overrides preserved; no fatigue inference from speed | 10.4 | ✅ | Readiness check EN/HI (browser tests); check-in now has Continue/Easier/Break/Finish/Help/Unwell; 10.1 transition rules unchanged; no fatigue from speed |
+| 25 | Separate duration engine rules A–H; participant agreement; clinician limits; logged | 10.4 | ✅ | duration.js rules A–H (unit test per rule); agreement; clinician limits; duration_review events; dashboard approvals |
+| 26 | Split sessions; cumulative daily counter; resumption; actual retrieval intervals | 10.4 | 🟡 | Blocks can be done across the day and resumed; splitSessions groups blocks; actual retrieval interval recorded. The home screen offers the next block rather than separate session buttons, and the daily counter is computed but not shown to the participant |
+| 27 | Prescribed vs optional free practice; adherence never > 100 % | 10.4 | ✅ | pathway prescribed/optional/free; optional excluded from adherence (patient S); optional never feeds duration; fatigue reminder after 30 optional minutes |
+| 28 | Weekly scheduling and adherence formulas; N/A when nothing prescribed; historical denominators frozen; local dates | 10.4 | ✅ | adherence.js formulas; N/A; frozen denominators; localDate grouping (tested in 4 timezones); duplicate eids |
+| 29 | Simple patient home (week N, today's activity, shorter session, completion message, no guilt) | 10.4 | ✅ | programme-home.js; screenshots; no scores or labels (browser assertion) |
+| 30 | Clinician longitudinal dashboard with 8 charts; no composite score; game vs assessed cognition distinguished | 10.4 | ✅ | Adherence tab: all listed fields, 8 separate charts, raw values, game vs assessed cognition statement (browser test) |
+| 31 | Follow-up checkpoints baseline/2/6/12/18/24/maintenance; any pathway; version comparability warnings | 10.4 | ✅ | Checkpoints + review recording; MoCA/CANTAB/both follow-up; comparability warnings; raw changes; alternate-form metadata |
+| 32 | Clinical review flags (workflow only) | 10.4 | ✅ | flags.js workflow notifications; never shown to participants |
+| 33 | Versioned longitudinal data structures; provenance; CSV/JSON exports; data dictionary; clinical vs device separation | 10.2–10.4 | ✅ | Versioned records with provenance; device events with localDate/pathway/blockRef; CSV/JSON exports; DATA_DICTIONARY.md |
+| 34 | Synthetic patients A–T | 10.3/10.4 | ✅ | Synthetic patients A–T, loader, deterministic device simulation |
+| 35 | Tests: assessment, allocation, duration, longitudinal 52-week with injectable clock, offline/duplicates, day boundary/timezone, EN/HI browser, sizes | 10.2–10.4 | 🟡 | 122 unit tests (52-week simulations, injectable calendar, 4 timezones, duplicates); browser EN/HI at 390 and 1280 px. Offline sending is covered by the earlier 10.0 scenarios only; no tablet-size run |
+| 36 | Deliverables per release + final comprehensive report | all | ✅ | Per-release changelog, docs/phase2/*, screenshots, test results, final report (REPORT.md) |
+| 37 | Execution: audit, branch, checklist, sequential releases, progress documentation | all | ✅ | 10.1 audit before starting; checklist; sequential releases; PROGRESS.md maintained |

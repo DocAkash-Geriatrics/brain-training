@@ -17,13 +17,14 @@ import { eligibility, recommend, decideTransition, comprehensionStatus, INTERPRE
 
 const TEST = () => typeof window !== 'undefined' && !!window.__BTS_TEST__;
 
-export async function runActivity({ app, game, mode, onExit, clinicianOverride, startTier }) {
+export async function runActivity({ app, game, mode, onExit, clinicianOverride, startTier, pathway = 'free', part = null, blockRef = null, timeBudgetMs = null }) {
+  if (part) mode = Object.assign({}, mode, { blocks: 1, simple: part === 'retrieve', noDifficulty: true, part });   // coordinated learn / retrieve parts (spec §23)
   const steps = mode.steps;
   let stepIdx = difficulty.startingStep(game.id, mode.id, steps, { tier: startTier || 'supported', clinicianOverride });
   { const bd = clinicianOverride && clinicianOverride.bounds && clinicianOverride.bounds[game.id + ':' + mode.id]; if (bd) stepIdx = Math.max(bd.min ?? 0, Math.min(bd.max ?? steps.length - 1, stepIdx)); }
   const clock = new Clock();
-  const rec = new SessionRecorder({ game: game.id, mode: mode.id, algorithmVersion: (mode.algorithmVersion || 'game-1.0') + '/' + DIFFICULTY.algorithmVersion, level: steps[stepIdx].id, tier: steps[stepIdx].tier });
-  let helpRequested = null, finished = false, guidedScoring = false, participantAskedEasier = false, nextStart = null;
+  const rec = new SessionRecorder({ game: game.id, mode: mode.id, algorithmVersion: (mode.algorithmVersion || 'game-1.0') + '/' + DIFFICULTY.algorithmVersion, level: steps[stepIdx].id, tier: steps[stepIdx].tier, pathway, part, blockRef });
+  let helpRequested = null, finished = false, guidedScoring = false, participantAskedEasier = false, nextStart = null, budgetStop = false;
 
   /* ---------- screen ---------- */
   clear(app);
@@ -80,6 +81,7 @@ export async function runActivity({ app, game, mode, onExit, clinicianOverride, 
 
   /* ---------- the context handed to the game ---------- */
   const ctx = {
+    part,
     stage, rng: rng(), clock, rec, lang: lang(), get helper() { return settings.current().helper; }, get step() { return steps[stepIdx]; },
     test: TEST(),
     wait: ms => clock.wait(ms),
@@ -180,6 +182,8 @@ export async function runActivity({ app, game, mode, onExit, clinicianOverride, 
         if (extra < 2) extra++;
         continue;
       }
+      /* time budget (spec §23): only checked here, between blocks — never mid-response */
+      if (timeBudgetMs && b < blocks + extra - 1) { const tt = clock.totals(); if ((tt.activeMs || 0) + (tt.guidedMs || 0) >= timeBudgetMs) { rec.event('time_budget_reached', { activeMs: tt.activeMs, budgetMs: timeBudgetMs }); const t = decideTransition({ current: stepIdx, nSteps: steps.length, recommendation: rcm, bounds: clinicianBounds, fixed: !!(mode.fixedLevel || mode.noDifficulty), comprehension: rec.comprehension || 'demonstrated', feedback: participantAskedEasier ? 'tired' : null }); nextStart = t.final; budgetStop = true; break; } }
       const last = b >= blocks + extra - 1;
       if (last || mode.noDifficulty) {
         /* after the last block: decide where the NEXT session starts. Not a level change in this session.
@@ -192,7 +196,7 @@ export async function runActivity({ app, game, mode, onExit, clinicianOverride, 
       const preview = decideTransition({ current: stepIdx, nSteps: steps.length, recommendation: rcm, bounds: clinicianBounds, fixed: !!mode.fixedLevel, comprehension: rec.comprehension });
       const fb = await breakDialog(preview.final - stepIdx);
       const t = transition({ recommendation: rcm, feedback: fb.feedback, choice: fb.choice }, 'between_blocks');
-      if (t.stop) { stopReason = 'participant_finished'; break; }
+      if (t.stop) { stopReason = stopReason || 'participant_finished'; break; }
       if (t.offerAlternatives && await alternatives()) break;
       announceNext(t);
     }
@@ -207,7 +211,7 @@ export async function runActivity({ app, game, mode, onExit, clinicianOverride, 
   summary.clinician = Object.assign({ comprehensionStatus: { value: rec.comprehension || 'not_recorded', status: 'ok' }, interpretation: { value: INTERPRETABLE(rec.comprehension) || rec.comprehension === 'not_applicable' ? 'independent_scored_practice' : 'practice_only', status: 'ok', note: INTERPRETABLE(rec.comprehension) || rec.comprehension === 'not_applicable' ? undefined : 'comprehension was not independently demonstrated; do not interpret as independent performance' } }, summary.clinician);
   document.removeEventListener('visibilitychange', onVis);
   const time = clock.totals(); clock.stop();
-  rec.finish({ completed, reason: stopReason, ledger: time, summary: summary.clinician });
+  rec.finish({ completed, reason: stopReason || (budgetStop ? 'time_budget_reached' : null), ledger: time, summary: summary.clinician });
   if (stopReason && stopReason !== 'left_to_home' && stopReason !== 'chose_other_activity') store.set(store.k(store.currentId(), 'resume'), { game: game.id, mode: mode.id, at: Date.now() });
   else store.del(store.k(store.currentId(), 'resume'));
   finished = true;
@@ -314,8 +318,10 @@ export async function runActivity({ app, game, mode, onExit, clinicianOverride, 
     clock.setPhase('break');
     const note = dir > 0 ? T('Your answers suggest the next set could be a little more challenging.', 'आपके जवाबों के हिसाब से अगला सेट थोड़ा कठिन हो सकता है।') : dir < 0 ? T('The next set will be a little easier.', 'अगला सेट थोड़ा आसान होगा।') : T('The next set stays at the same level.', 'अगला सेट इसी स्तर पर रहेगा।');
     const choice = await dialog({ title: T('Would you like to continue or take a break?', 'जारी रखना चाहेंगे या थोड़ा आराम?'), body: note, options: [
-      { label: T('Continue', 'जारी रखें'), value: 'go', kind: 'primary', icon: ICON.play }, { label: T('Take a short break', 'थोड़ा आराम'), value: 'break' }, { label: T('Finish for today', 'आज के लिए बस'), value: 'stop' }, { label: T('Ask for help', 'मदद लें'), value: 'help' }] });
+      { label: T('Continue', 'जारी रखें'), value: 'go', kind: 'primary', icon: ICON.play }, { label: T('Take a short break', 'थोड़ा आराम'), value: 'break' }, { label: T('Make it easier', 'आसान करें'), value: 'easier' }, { label: T('Finish for today', 'आज के लिए बस'), value: 'stop' }, { label: T('Ask for help', 'मदद लें'), value: 'help' }, { label: T('I do not feel well', 'मेरी तबीयत ठीक नहीं'), value: 'unwell' }] });
     rec.event('block_choice', { choice });
+    if (choice === 'unwell') { clock.setPhase('active'); stopReason = 'participant_unwell'; return { choice: 'stop', feedback: null }; }   // immediate discontinuation; no interpretation
+    if (choice === 'easier') { clock.setPhase('active'); participantAskedEasier = true; return { choice: null, feedback: 'too_difficult' }; }
     if (choice === 'stop') { clock.setPhase('active'); return { choice, feedback: null }; }
     if (choice === 'break') await takeBreak();
     if (choice === 'help') await helpOverlay();

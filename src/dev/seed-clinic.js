@@ -8,6 +8,8 @@ import { evaluateCantab } from '../clinical/cantab.js';
 import { buildProfile, PROFILE_ALGORITHM } from '../clinical/profile.js';
 import { suggestPlan, ALLOCATION_VERSION } from '../clinical/suggest.js';
 import { weekSchedule, NO_ELIGIBLE, SCHEDULER_VERSION } from '../clinical/scheduler.js';
+import { defaultConfig, suggestTemplate, addDays, isoLocal } from '../clinical/programme.js';
+export const SYNTHETIC_WEEKS_AGO = 15;
 
 export function seedSynthetic({ now = Date.now(), dayMinutes = [15, 15, 15, 15, 15, 15, 0] } = {}) {
   const made = [];
@@ -30,8 +32,13 @@ export function seedSynthetic({ now = Date.now(), dayMinutes = [15, 15, 15, 15, 
     const ok = weekSchedule(plan, { pid, dayMinutes: draft.data.dayMinutes }).status !== NO_ELIGIBLE;
     const status = !ok ? 'awaiting_review' : sp.clinical.supervision === 'direct' || sp.clinical.supervision === 'present' ? 'caregiver_required' : sp.clinical.supportedOnly ? 'approved_supported' : 'approved_independent';
     if (ok) { const ap = cs.append(pid, 'programmes', 'programme', Object.assign({}, draft.data, { state: 'approved', approvedBy: 'SYN', approvedAt: now }), { algorithmVersion: ALLOCATION_VERSION, supersedes: draft.id }); cs.append(pid, 'approvals', 'approval', { status, approvedBy: 'SYN', programmeId: ap.id, programmeVersion: ap.version }); }
+    const template = suggestTemplate(sp.clinical), startDate = addDays(isoLocal(new Date(now)), -7 * SYNTHETIC_WEEKS_AGO);
+    cs.append(pid, 'schedules', 'schedule', { state: 'confirmed', confirmedBy: 'SYN', config: defaultConfig({ startDate, template, clinical: sp.clinical }), reason: 'synthetic baseline schedule' });
+    cs.append(pid, 'goals', 'goal', { goalId: 'g1', text: 'Remember the weekly medicine routine without reminders', status: 'not_started' });
+    cs.append(pid, 'goals', 'goal', { goalId: 'g2', text: 'Keep track of household money for the week', status: 'not_started' });
     cs.append(pid, 'status', 'status', { status, reason: ok ? 'synthetic approval' : 'NO_ELIGIBLE_ACTIVITY — review needed' });
     made.push({ id: sp.id, pid, status });
+    cs.setSetting('synthetic:' + pid, sp.id);
   }
   return made;
 }

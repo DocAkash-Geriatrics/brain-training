@@ -12,10 +12,15 @@ Publishing: Claude cannot push; each milestone is delivered as a zip of changed 
 - Legacy `alloc-v9-legacy` kept for reproducibility, not used for new programmes.
 
 ## Milestones
-- [ ] 10.2.0-dev clinical assessment infrastructure
-- [ ] 10.3.0-dev profiling and allocation
-- [ ] 10.4.0-dev adaptive daily training and 24-week programme
+- [x] 10.2.0-dev clinical assessment infrastructure (local commit 3031d59)
+- [x] 10.3.0-dev profiling and allocation (local commit 01cacd5)
+- [x] 10.4.0-dev adaptive daily training and 24-week programme
 
 ## Log
 - 13 Dec: branch created; audit of 10.1 complete (working copy identical to 06e5817).
 - 13 Dec: 10.2 code complete (clinical store, MoCA/CANTAB entry+validation, local PDF import, 8-step wizard, exports). Snapshot /home/claude/snap102 served on :8767 for regression; logs in /tmp/r102. Local commit made. Next: 10.3 profile.js, allocation (suggest.js), scheduler.js, synthetic patients.
+- 13 Dec: 10.2 regression (snap102, :8767): unit 62/62, scenarios 22/22, behaviour 9/9, clinician 5/5, perfect 41/41, zero 41/41, mixed running.
+- 13 Dec: 10.3 code complete (catalogue, profile, suggest, scheduler, synthetic A–T, seed, wizard steps 5–6, plan/programme tabs, device programme, legacy zero-weight fix, rest-day home). Local commit. Snapshot /home/claude/snap103 on :8768; logs /tmp/r103. Next: 10.4 programme.js, duration.js, adherence.js, daily prescription, readiness, split sessions, optional practice, patient home, longitudinal dashboard, follow-up, flags, exports, 52-week simulation.
+- 13 Dec: 10.3 regression complete except zero/mixed (running on :8768): unit 86/86, clinician 8/8, scenarios 22/22, behaviour 9/9, perfect 41/41. 10.2 mixed finished 41/41.
+- 13 Dec: 10.4 code complete: programme.js, daily.js, duration.js, adherence.js, flags.js, programme-device.js, programme-home.js, longitudinal.js (full), simulator in src/dev. Fixed during testing: wrong toCsv import (clinic page failed to load); completed-days always 0 (now ≥ 90 % of planned); simulated duration decisions not visible; overlapping domain chart labels; two test-selector errors. Unit 122/122 in 4 timezones; programme e2e 5/5, clinician 8/8, scenarios 22/22 on the live copy. Docs: ALGORITHMS, DATA_DICTIONARY, BACKEND_CONTRACT, CLINICAL_ASSUMPTIONS_AND_REVIEW, SYNTHETIC_PATIENTS_AND_LOCAL_DEV, CHECKLIST, CHANGELOG. Snapshot /home/claude/snap104 on :8769; full regression logs /tmp/r104. Next: collect results, report, three upload zips.
+- 13 Dec: full regression on snap104 complete: unit 122/122, programme 5/5, clinician 8/8 (after identifier-regex test fix), scenarios 22/22, behaviour 9/9, all modes perfect/zero/mixed/Hindi 41/41 each. 10.3 zero/mixed 41/41. REPORT.md written. Ready for upload.

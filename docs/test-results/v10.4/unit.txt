@@ -1,0 +1,742 @@
+TAP version 13
+# Subtest: values: empty input is missing, never zero; zero stays zero
+ok 1 - values: empty input is missing, never zero; zero stays zero
+  ---
+  duration_ms: 1.60625
+  type: 'test'
+  ...
+# Subtest: MoCA level A: total only; no section values invented
+ok 2 - MoCA level A: total only; no section values invented
+  ---
+  duration_ms: 0.683533
+  type: 'test'
+  ...
+# Subtest: MoCA: totals outside 0–30, sections above maximum, negative and non-integer sections are rejected
+ok 3 - MoCA: totals outside 0–30, sections above maximum, negative and non-integer sections are rejected
+  ---
+  duration_ms: 0.320535
+  type: 'test'
+  ...
+# Subtest: MoCA: complete sections → unadjusted subtotal; one education point for ≤12 years, capped at 30, never twice
+ok 4 - MoCA: complete sections → unadjusted subtotal; one education point for ≤12 years, capped at 30, never twice
+  ---
+  duration_ms: 1.722807
+  type: 'test'
+  ...
+# Subtest: MoCA: the education point is never assigned to a section
+ok 5 - MoCA: the education point is never assigned to a section
+  ---
+  duration_ms: 0.195184
+  type: 'test'
+  ...
+# Subtest: MoCA: partial sections → "Partial assessment — total cannot be calculated", no subtotal out of 30
+ok 6 - MoCA: partial sections → "Partial assessment — total cannot be calculated", no subtotal out of 30
+  ---
+  duration_ms: 0.13422
+  type: 'test'
+  ...
+# Subtest: MoCA: reported total compared with calculated; discrepancy flagged
+ok 7 - MoCA: reported total compared with calculated; discrepancy flagged
+  ---
+  duration_ms: 0.234025
+  type: 'test'
+  ...
+# Subtest: MoCA MIS: 3×free + 2×category + 1×multiple choice; maximum 15
+ok 8 - MoCA MIS: 3×free + 2×category + 1×multiple choice; maximum 15
+  ---
+  duration_ms: 0.367909
+  type: 'test'
+  ...
+# Subtest: MoCA MIS validation: sum > 5, negative, mismatch with delayed recall, incomplete, reported discrepancy
+ok 9 - MoCA MIS validation: sum > 5, negative, mismatch with delayed recall, incomplete, reported discrepancy
+  ---
+  duration_ms: 0.593686
+  type: 'test'
+  ...
+# Subtest: MoCA: other versions need a description; Hindi version is supported
+ok 10 - MoCA: other versions need a description; Hindi version is supported
+  ---
+  duration_ms: 0.357228
+  type: 'test'
+  ...
+# Subtest: CANTAB: displayed percentile and tied range are stored separately; no midpoint
+ok 11 - CANTAB: displayed percentile and tied range are stored separately; no midpoint
+  ---
+  duration_ms: 0.729075
+  type: 'test'
+  ...
+# Subtest: CANTAB: percentile direction preserved for error and latency measures (never reversed)
+ok 12 - CANTAB: percentile direction preserved for error and latency measures (never reversed)
+  ---
+  duration_ms: 0.128945
+  type: 'test'
+  ...
+# Subtest: CANTAB validation: percentile outside 0–100, reversed range, percentile outside its range, wrong unit, malformed
+ok 13 - CANTAB validation: percentile outside 0–100, reversed range, percentile outside its range, wrong unit, malformed
+  ---
+  duration_ms: 0.431383
+  type: 'test'
+  ...
+# Subtest: CANTAB: range crossing a class boundary is flagged; boundary values are ambiguous, not silently assigned
+ok 14 - CANTAB: range crossing a class boundary is flagged; boundary values are ambiguous, not silently assigned
+  ---
+  duration_ms: 0.138624
+  type: 'test'
+  ...
+# Subtest: CANTAB: 50th percentile is Average, not a deficit; report term kept over boundary-derived term
+ok 15 - CANTAB: 50th percentile is Average, not a deficit; report term kept over boundary-derived term
+  ---
+  duration_ms: 0.078239
+  type: 'test'
+  ...
+# Subtest: CANTAB: unverified values are pending verification; missing measures stay missing; not assessed stays not assessed
+ok 16 - CANTAB: unverified values are pending verification; missing measures stay missing; not assessed stays not assessed
+  ---
+  duration_ms: 0.300991
+  type: 'test'
+  ...
+# Subtest: CANTAB text extraction: five measures + date only; identifiers discarded
+ok 17 - CANTAB text extraction: five measures + date only; identifiers discarded
+  ---
+  duration_ms: 1.584204
+  type: 'test'
+  ...
+# Subtest: Records: immutable, versioned, with provenance and app/algorithm versions
+ok 18 - Records: immutable, versioned, with provenance and app/algorithm versions
+  ---
+  duration_ms: 0.224617
+  type: 'test'
+  ...
+# Subtest: Clinical profile: category required (never inferred); pseudonym only; optional scales range-checked, no cut-offs
+ok 19 - Clinical profile: category required (never inferred); pseudonym only; optional scales range-checked, no cut-offs
+  ---
+  duration_ms: 0.451193
+  type: 'test'
+  ...
+# Subtest: Shape Space: 2,000 generated rotation and odd-one-out puzzles each have exactly one valid answer
+ok 20 - Shape Space: 2,000 generated rotation and odd-one-out puzzles each have exactly one valid answer
+  ---
+  duration_ms: 130.178559
+  type: 'test'
+  ...
+# Subtest: Shape Space: generated shapes are chiral and have no rotational symmetry
+ok 21 - Shape Space: generated shapes are chiral and have no rotational symmetry
+  ---
+  duration_ms: 8.708143
+  type: 'test'
+  ...
+# Subtest: Hindi/Hinglish matching: Devanagari, transliteration and spelling variants
+ok 22 - Hindi/Hinglish matching: Devanagari, transliteration and spelling variants
+  ---
+  duration_ms: 1.046632
+  type: 'test'
+  ...
+# Subtest: Medicine box: no real medicine names anywhere in the v10 source; banner text is exact
+ok 23 - Medicine box: no real medicine names anywhere in the v10 source; banner text is exact
+  ---
+  duration_ms: 1.474467
+  type: 'test'
+  ...
+# Subtest: Stay Safe: 8 scenario types, fictional numbers and non-working links only
+ok 24 - Stay Safe: 8 scenario types, fictional numbers and non-working links only
+  ---
+  duration_ms: 0.395196
+  type: 'test'
+  ...
+# Subtest: v9 migration: old profile and history become a legacy account; consent asked again; originals untouched
+ok 25 - v9 migration: old profile and history become a legacy account; consent asked again; originals untouched
+  ---
+  duration_ms: 0.482097
+  type: 'test'
+  ...
+# Subtest: shared device: accounts are separate
+ok 26 - shared device: accounts are separate
+  ---
+  duration_ms: 0.553726
+  type: 'test'
+  ...
+# Subtest: difficulty: ≥80% chance-adjusted goes up, 60–79% holds, <60% goes down
+ok 27 - difficulty: ≥80% chance-adjusted goes up, 60–79% holds, <60% goes down
+  ---
+  duration_ms: 1.021971
+  type: 'test'
+  ...
+# Subtest: difficulty: accounts for chance (50% chance tasks)
+ok 28 - difficulty: accounts for chance (50% chance tasks)
+  ---
+  duration_ms: 0.239729
+  type: 'test'
+  ...
+# Subtest: difficulty: too few trials -> insufficient, no change
+ok 29 - difficulty: too few trials -> insufficient, no change
+  ---
+  duration_ms: 0.118884
+  type: 'test'
+  ...
+# Subtest: difficulty: three consecutive misses trigger the help offer
+ok 30 - difficulty: three consecutive misses trigger the help offer
+  ---
+  duration_ms: 0.13056
+  type: 'test'
+  ...
+# Subtest: difficulty: level saved per mode; clinician override wins
+ok 31 - difficulty: level saved per mode; clinician override wins
+  ---
+  duration_ms: 0.529621
+  type: 'test'
+  ...
+# Subtest: scoring: Quick Look threshold is MISSING when accuracy is poor (v9 bug: 1/24 still gave a threshold)
+ok 32 - scoring: Quick Look threshold is MISSING when accuracy is poor (v9 bug: 1/24 still gave a threshold)
+  ---
+  duration_ms: 0.377363
+  type: 'test'
+  ...
+# Subtest: scoring: a settled staircase gives a threshold; interrupted displays are excluded
+ok 33 - scoring: a settled staircase gives a threshold; interrupted displays are excluded
+  ---
+  duration_ms: 0.330852
+  type: 'test'
+  ...
+# Subtest: scoring: switch cost needs ≥5 correct of each type; negative cost kept
+ok 34 - scoring: switch cost needs ≥5 correct of each type; negative cost kept
+  ---
+  duration_ms: 0.363472
+  type: 'test'
+  ...
+# Subtest: scoring: span "not established" instead of zero
+ok 35 - scoring: span "not established" instead of zero
+  ---
+  duration_ms: 0.575096
+  type: 'test'
+  ...
+# Subtest: scoring: pattern partial credit
+ok 36 - scoring: pattern partial credit
+  ---
+  duration_ms: 1.361399
+  type: 'test'
+  ...
+# Subtest: rng: seeded sequences are reproducible
+ok 37 - rng: seeded sequences are reproducible
+  ---
+  duration_ms: 0.570534
+  type: 'test'
+  ...
+# Subtest: missing values are never zero
+ok 38 - missing values are never zero
+  ---
+  duration_ms: 0.165687
+  type: 'test'
+  ...
+# Subtest: calendar: programme week from start date, DST-safe day counting, Monday-first
+ok 39 - calendar: programme week from start date, DST-safe day counting, Monday-first
+  ---
+  duration_ms: 1.484263
+  type: 'test'
+  ...
+# Subtest: participant-local date: an activity at 23:50 local belongs to that local day; 00:10 to the next
+ok 40 - participant-local date: an activity at 23:50 local belongs to that local day; 00:10 to the next
+  ---
+  duration_ms: 0.44175
+  type: 'test'
+  ...
+# Subtest: config validation: 3–7 days, ceiling, start date
+ok 41 - config validation: 3–7 days, ceiling, start date
+  ---
+  duration_ms: 1.063821
+  type: 'test'
+  ...
+# Subtest: templates: suggested from function and support, not scores; supervision template for dependence
+ok 42 - templates: suggested from function and support, not scores; supervision template for dependence
+  ---
+  duration_ms: 0.161956
+  type: 'test'
+  ...
+# Subtest: phases and checkpoints follow the 24-week structure; maintenance from week 25
+ok 43 - phases and checkpoints follow the 24-week structure; maintenance from week 25
+  ---
+  duration_ms: 0.472083
+  type: 'test'
+  ...
+# Subtest: six-day schedule: 6 scheduled days, 7th optional light; paused days are not scheduled
+ok 44 - six-day schedule: 6 scheduled days, 7th optional light; paused days are not scheduled
+  ---
+  duration_ms: 0.538996
+  type: 'test'
+  ...
+# Subtest: adherence formula: credit capped at scheduled, optional excluded, N/A with nothing scheduled, duplicates ignored
+ok 45 - adherence formula: credit capped at scheduled, optional excluded, N/A with nothing scheduled, duplicates ignored
+  ---
+  duration_ms: 0.455734
+  type: 'test'
+  ...
+# Subtest: duration rules A–H
+ok 46 - duration rules A–H
+  ---
+  duration_ms: 0.886256
+  type: 'test'
+  ...
+# Subtest: daily prescription: planned snapshot unchanged by tired/shorter choices; rest by choice gives 0 revised minutes
+ok 47 - daily prescription: planned snapshot unchanged by tired/shorter choices; rest by choice gives 0 revised minutes
+  ---
+  duration_ms: 14.914057
+  type: 'test'
+  ...
+# Subtest: session coordinator: learning precedes delayed retrieval of the same activity; split sessions keep order
+ok 48 - session coordinator: learning precedes delayed retrieval of the same activity; split sessions keep order
+  ---
+  duration_ms: 83.133345
+  type: 'test'
+  ...
+# Subtest: 52-week simulation: patient A — MoCA total score only; no CANTAB
+ok 49 - 52-week simulation: patient A — MoCA total score only; no CANTAB
+  ---
+  duration_ms: 58.066926
+  type: 'test'
+  ...
+# Subtest: 52-week simulation: patient B — Complete MoCA, relatively weak delayed recall; no CANTAB
+ok 50 - 52-week simulation: patient B — Complete MoCA, relatively weak delayed recall; no CANTAB
+  ---
+  duration_ms: 1.222744
+  type: 'test'
+  ...
+# Subtest: 52-week simulation: patient C — Complete MoCA, attention and executive concerns; no CANTAB
+ok 51 - 52-week simulation: patient C — Complete MoCA, attention and executive concerns; no CANTAB
+  ---
+  duration_ms: 63.144591
+  type: 'test'
+  ...
+# Subtest: 52-week simulation: patient D — Hindi MoCA, limited formal education; no CANTAB
+ok 52 - 52-week simulation: patient D — Hindi MoCA, limited formal education; no CANTAB
+  ---
+  duration_ms: 64.443916
+  type: 'test'
+  ...
+# Subtest: 52-week simulation: patient E — CANTAB only; low episodic memory and processing speed
+ok 53 - 52-week simulation: patient E — CANTAB only; low episodic memory and processing speed
+  ---
+  duration_ms: 95.464188
+  type: 'test'
+  ...
+# Subtest: 52-week simulation: patient F — CANTAB only; low memory, preserved executive strategy
+ok 54 - 52-week simulation: patient F — CANTAB only; low memory, preserved executive strategy
+  ---
+  duration_ms: 86.379841
+  type: 'test'
+  ...
+# Subtest: 52-week simulation: patient G — Both; concordant memory concerns
+ok 55 - 52-week simulation: patient G — Both; concordant memory concerns
+  ---
+  duration_ms: 62.227016
+  type: 'test'
+  ...
+# Subtest: 52-week simulation: patient H — MoCA delayed recall 5/5; CANTAB PAL percentile 2
+ok 56 - 52-week simulation: patient H — MoCA delayed recall 5/5; CANTAB PAL percentile 2
+  ---
+  duration_ms: 63.467613
+  type: 'test'
+  ...
+# Subtest: 52-week simulation: patient I — MoCA delayed recall 0/5; CANTAB PAL percentile 90
+ok 57 - 52-week simulation: patient I — MoCA delayed recall 0/5; CANTAB PAL percentile 90
+  ---
+  duration_ms: 66.678702
+  type: 'test'
+  ...
+# Subtest: 52-week simulation: patient J — Normal-range CANTAB; subjective memory concerns
+ok 58 - 52-week simulation: patient J — Normal-range CANTAB; subjective memory concerns
+  ---
+  duration_ms: 54.512151
+  type: 'test'
+  ...
+# Subtest: 52-week simulation: patient K — Mild dementia with caregiver assistance
+ok 59 - 52-week simulation: patient K — Mild dementia with caregiver assistance
+  ---
+  duration_ms: 52.778973
+  type: 'test'
+  ...
+# Subtest: 52-week simulation: patient L — Major neurocognitive disorder needing supported activities
+ok 60 - 52-week simulation: patient L — Major neurocognitive disorder needing supported activities
+  ---
+  duration_ms: 32.607033
+  type: 'test'
+  ...
+# Subtest: 52-week simulation: patient M — Visual and motor difficulties affecting timed activities
+ok 61 - 52-week simulation: patient M — Visual and motor difficulties affecting timed activities
+  ---
+  duration_ms: 53.045328
+  type: 'test'
+  ...
+# Subtest: 52-week simulation: patient N — Incomplete assessment information
+ok 62 - 52-week simulation: patient N — Incomplete assessment information
+  ---
+  duration_ms: 47.613851
+  type: 'test'
+  ...
+# Subtest: 52-week simulation: patient O — All activity weights zero / all games excluded
+ok 63 - 52-week simulation: patient O — All activity weights zero / all games excluded
+  ---
+  duration_ms: 0.573993
+  type: 'test'
+  ...
+# Subtest: 52-week simulation: patient P — Only one eligible activity
+ok 64 - 52-week simulation: patient P — Only one eligible activity
+  ---
+  duration_ms: 69.641726
+  type: 'test'
+  ...
+# Subtest: 52-week simulation: patient Q — Good performance with frequent fatigue
+ok 65 - 52-week simulation: patient Q — Good performance with frequent fatigue
+  ---
+  duration_ms: 43.619341
+  type: 'test'
+  ...
+# Subtest: 52-week simulation: patient R — Poor performance, good tolerance
+ok 66 - 52-week simulation: patient R — Poor performance, good tolerance
+  ---
+  duration_ms: 53.440084
+  type: 'test'
+  ...
+# Subtest: 52-week simulation: patient S — High optional practice, low prescribed adherence
+ok 67 - 52-week simulation: patient S — High optional practice, low prescribed adherence
+  ---
+  duration_ms: 36.645629
+  type: 'test'
+  ...
+# Subtest: 52-week simulation: patient T — No cognitive assessment; clinician-approved general practice
+ok 68 - 52-week simulation: patient T — No cognitive assessment; clinician-approved general practice
+  ---
+  duration_ms: 50.523792
+  type: 'test'
+  ...
+# Subtest: simulation: low engagement patient produces barrier-review (rule C) recommendations, never deterioration language
+ok 69 - simulation: low engagement patient produces barrier-review (rule C) recommendations, never deterioration language
+  ---
+  duration_ms: 0.328093
+  type: 'test'
+  ...
+# Subtest: simulation: approved pause is excluded from adherence and reported separately
+ok 70 - simulation: approved pause is excluded from adherence and reported separately
+  ---
+  duration_ms: 2.664264
+  type: 'test'
+  ...
+# Subtest: simulation: mid-programme change keeps earlier prescriptions and versions
+ok 71 - simulation: mid-programme change keeps earlier prescriptions and versions
+  ---
+  duration_ms: 4.593151
+  type: 'test'
+  ...
+# Subtest: simulation: deterministic — the same inputs produce identical 52-week output
+ok 72 - simulation: deterministic — the same inputs produce identical 52-week output
+  ---
+  duration_ms: 8.248527
+  type: 'test'
+  ...
+# Subtest: simulation: follow-up checkpoint assessments recorded at weeks 12 and 24 without overwriting baseline
+ok 73 - simulation: follow-up checkpoint assessments recorded at weeks 12 and 24 without overwriting baseline
+  ---
+  duration_ms: 0.156749
+  type: 'test'
+  ...
+# Subtest: simulation: review-due flags raised at checkpoints
+ok 74 - simulation: review-due flags raised at checkpoints
+  ---
+  duration_ms: 0.123138
+  type: 'test'
+  ...
+# Subtest: Every synthetic patient A–T produces a profile and a plan; all but O can be scheduled
+ok 75 - Every synthetic patient A–T produces a profile and a plan; all but O can be scheduled
+  ---
+  duration_ms: 21.426333
+  type: 'test'
+  ...
+# Subtest: A: MoCA total only → no domain readings invented; general multidomain plan
+ok 76 - A: MoCA total only → no domain readings invented; general multidomain plan
+  ---
+  duration_ms: 0.462635
+  type: 'test'
+  ...
+# Subtest: B: weak delayed recall → episodic memory MoCA-supported review candidate (not an established impairment)
+ok 77 - B: weak delayed recall → episodic memory MoCA-supported review candidate (not an established impairment)
+  ---
+  duration_ms: 0.417879
+  type: 'test'
+  ...
+# Subtest: C: attention and executive concerns from MoCA sections
+ok 78 - C: attention and executive concerns from MoCA sections
+  ---
+  duration_ms: 0.285433
+  type: 'test'
+  ...
+# Subtest: D: Hindi MoCA with education adjustment; limited literacy → picture and spoken activities hypothesis
+ok 79 - D: Hindi MoCA with education adjustment; limited literacy → picture and spoken activities hypothesis
+  ---
+  duration_ms: 0.325792
+  type: 'test'
+  ...
+# Subtest: E: CANTAB only — memory and speed concerns; language/orientation NOT treated as normal
+ok 80 - E: CANTAB only — memory and speed concerns; language/orientation NOT treated as normal
+  ---
+  duration_ms: 0.315013
+  type: 'test'
+  ...
+# Subtest: F: low memory with preserved executive strategy → organised-learning hypothesis
+ok 81 - F: low memory with preserved executive strategy → organised-learning hypothesis
+  ---
+  duration_ms: 0.460349
+  type: 'test'
+  ...
+# Subtest: G: concordant memory concern → primary target candidate
+ok 82 - G: concordant memory concern → primary target candidate
+  ---
+  duration_ms: 0.39745
+  type: 'test'
+  ...
+# Subtest: H and I: discordance identified in both directions and flagged; never worse-of or averaged
+ok 83 - H and I: discordance identified in both directions and flagged; never worse-of or averaged
+  ---
+  duration_ms: 0.780466
+  type: 'test'
+  ...
+# Subtest: J: 50th-percentile CANTAB is not a deficit; subjective concerns do not invent targets
+ok 84 - J: 50th-percentile CANTAB is not a deficit; subjective concerns do not invent targets
+  ---
+  duration_ms: 0.630658
+  type: 'test'
+  ...
+# Subtest: K and L: caregiver / supported pathways; L restricted to supported activities only
+ok 85 - K and L: caregiver / supported pathways; L restricted to supported activities only
+  ---
+  duration_ms: 0.515785
+  type: 'test'
+  ...
+# Subtest: M: visual/motor difficulties prompt review; time pressure prohibited → no timed activity scheduled
+ok 86 - M: visual/motor difficulties prompt review; time pressure prohibited → no timed activity scheduled
+  ---
+  duration_ms: 0.857919
+  type: 'test'
+  ...
+# Subtest: N: incomplete information stays missing / insufficient; terminated test lowers evidence quality
+ok 87 - N: incomplete information stays missing / insufficient; terminated test lowers evidence quality
+  ---
+  duration_ms: 0.367126
+  type: 'test'
+  ...
+# Subtest: O: no eligible activity → NO_ELIGIBLE_ACTIVITY, no hidden fallback
+ok 88 - O: no eligible activity → NO_ELIGIBLE_ACTIVITY, no hidden fallback
+  ---
+  duration_ms: 0.220549
+  type: 'test'
+  ...
+# Subtest: P: a single eligible activity is repeated safely; exclusions never overridden for variety
+ok 89 - P: a single eligible activity is repeated safely; exclusions never overridden for variety
+  ---
+  duration_ms: 0.235532
+  type: 'test'
+  ...
+# Subtest: Legacy alloc-v9-legacy zero-weight defect fixed: all zero → NO_ELIGIBLE_ACTIVITY
+ok 90 - Legacy alloc-v9-legacy zero-weight defect fixed: all zero → NO_ELIGIBLE_ACTIVITY
+  ---
+  duration_ms: 0.641911
+  type: 'test'
+  ...
+# Subtest: Excluded games and modes are never scheduled (52 weeks)
+ok 91 - Excluded games and modes are never scheduled (52 weeks)
+  ---
+  duration_ms: 2.866167
+  type: 'test'
+  ...
+# Subtest: Primary activities receive planned exposure: every approved primary activity appears within 4 weeks; primary ≈ 40 % of minutes
+ok 92 - Primary activities receive planned exposure: every approved primary activity appears within 4 weeks; primary ≈ 40 % of minutes
+  ---
+  duration_ms: 1.353828
+  type: 'test'
+  ...
+# Subtest: Unavailable categories are redistributed transparently
+ok 93 - Unavailable categories are redistributed transparently
+  ---
+  duration_ms: 0.28092
+  type: 'test'
+  ...
+# Subtest: Correlated measures are not double-counted: both MTS low → Quick Look scheduled once per category share, not doubled
+ok 94 - Correlated measures are not double-counted: both MTS low → Quick Look scheduled once per category share, not doubled
+  ---
+  duration_ms: 0.487451
+  type: 'test'
+  ...
+# Subtest: Clinician overrides are respected (priority change, mode exclusion, time pressure)
+ok 95 - Clinician overrides are respected (priority change, mode exclusion, time pressure)
+  ---
+  duration_ms: 0.425372
+  type: 'test'
+  ...
+# Subtest: Historical schedules are reproducible (same version, participant and week → identical)
+ok 96 - Historical schedules are reproducible (same version, participant and week → identical)
+  ---
+  duration_ms: 0.641982
+  type: 'test'
+  ...
+# Subtest: Every scheduled block has exactly one budget category and a rationale exists for every activity
+ok 97 - Every scheduled block has exactly one budget category and a rationale exists for every activity
+  ---
+  duration_ms: 0.962928
+  type: 'test'
+  ...
+# Subtest: No unvalidated global score or 1 − score/max severity anywhere in the new engine
+ok 98 - No unvalidated global score or 1 − score/max severity anywhere in the new engine
+  ---
+  duration_ms: 1.158721
+  type: 'test'
+  ...
+# Subtest: F1 audit reproduction: L4 + "Too difficult" → L3 even when performance says "up"
+ok 99 - F1 audit reproduction: L4 + "Too difficult" → L3 even when performance says "up"
+  ---
+  duration_ms: 1.045511
+  type: 'test'
+  ...
+# Subtest: F1 two successive "Too difficult" check-ins: L4 → L3 → L2 (never back up)
+ok 100 - F1 two successive "Too difficult" check-ins: L4 → L3 → L2 (never back up)
+  ---
+  duration_ms: 0.683112
+  type: 'test'
+  ...
+# Subtest: F1 "Too difficult" at the easiest level: stays, offers alternatives
+ok 101 - F1 "Too difficult" at the easiest level: stays, offers alternatives
+  ---
+  duration_ms: 0.108316
+  type: 'test'
+  ...
+# Subtest: F1 "Too difficult" respects the clinician minimum
+ok 102 - F1 "Too difficult" respects the clinician minimum
+  ---
+  duration_ms: 0.10856
+  type: 'test'
+  ...
+# Subtest: F1 "A little tired" never increases; a performance decrease is still allowed
+ok 103 - F1 "A little tired" never increases; a performance decrease is still allowed
+  ---
+  duration_ms: 0.146357
+  type: 'test'
+  ...
+# Subtest: F1 break or help choice never increases
+ok 104 - F1 break or help choice never increases
+  ---
+  duration_ms: 0.088888
+  type: 'test'
+  ...
+# Subtest: F1 stop has top priority and changes nothing
+ok 105 - F1 stop has top priority and changes nothing
+  ---
+  duration_ms: 0.130424
+  type: 'test'
+  ...
+# Subtest: F1 "Comfortable" lets automatic progression apply, within clinician maximum
+ok 106 - F1 "Comfortable" lets automatic progression apply, within clinician maximum
+  ---
+  duration_ms: 0.127042
+  type: 'test'
+  ...
+# Subtest: F1 mid-block "easier" request lowers by exactly one step; comprehension simplification goes to the minimum
+ok 107 - F1 mid-block "easier" request lowers by exactly one step; comprehension simplification goes to the minimum
+  ---
+  duration_ms: 0.246756
+  type: 'test'
+  ...
+# Subtest: F1 fixed-level activities never move automatically
+ok 108 - F1 fixed-level activities never move automatically
+  ---
+  duration_ms: 0.28124
+  type: 'test'
+  ...
+# Subtest: F2 eight valid + two unusable correct trials → 8 in denominator, only valid correct in numerator
+ok 109 - F2 eight valid + two unusable correct trials → 8 in denominator, only valid correct in numerator
+  ---
+  duration_ms: 0.320041
+  type: 'test'
+  ...
+# Subtest: F2 all trials unusable / zero valid trials → insufficient, never an increase
+ok 110 - F2 all trials unusable / zero valid trials → insufficient, never an increase
+  ---
+  duration_ms: 0.21756
+  type: 'test'
+  ...
+# Subtest: F2 missing responses: omissions count as not correct; null outcomes are excluded
+ok 111 - F2 missing responses: omissions count as not correct; null outcomes are excluded
+  ---
+  duration_ms: 0.081491
+  type: 'test'
+  ...
+# Subtest: F2 speech-recognition failures are excluded, not counted as errors
+ok 112 - F2 speech-recognition failures are excluded, not counted as errors
+  ---
+  duration_ms: 0.067658
+  type: 'test'
+  ...
+# Subtest: F2 replayed trials stay eligible
+ok 113 - F2 replayed trials stay eligible
+  ---
+  duration_ms: 0.048581
+  type: 'test'
+  ...
+# Subtest: F2 caregiver-assisted responses are kept but excluded from automatic progression
+ok 114 - F2 caregiver-assisted responses are kept but excluded from automatic progression
+  ---
+  duration_ms: 0.04782
+  type: 'test'
+  ...
+# Subtest: F2 accuracy can never exceed 100%
+ok 115 - F2 accuracy can never exceed 100%
+  ---
+  duration_ms: 0.097997
+  type: 'test'
+  ...
+# Subtest: F3 chance adjustment with per-trial probabilities
+ok 116 - F3 chance adjustment with per-trial probabilities
+  ---
+  duration_ms: 0.116948
+  type: 'test'
+  ...
+# Subtest: F3 Quick Look: centre-only 0.5, star-only 0.125, combined 0.0625 (from the actual options)
+ok 117 - F3 Quick Look: centre-only 0.5, star-only 0.125, combined 0.0625 (from the actual options)
+  ---
+  duration_ms: 0.169094
+  type: 'test'
+  ...
+# Subtest: F3 free-recall and multi-select modes use no guessing correction
+ok 118 - F3 free-recall and multi-select modes use no guessing correction
+  ---
+  duration_ms: 0.07705
+  type: 'test'
+  ...
+# Subtest: F6 comprehension statuses are distinguished
+ok 119 - F6 comprehension statuses are distinguished
+  ---
+  duration_ms: 0.121703
+  type: 'test'
+  ...
+# Subtest: F6 automatic increases are withheld unless comprehension was demonstrated
+ok 120 - F6 automatic increases are withheld unless comprehension was demonstrated
+  ---
+  duration_ms: 0.07915
+  type: 'test'
+  ...
+# Subtest: Every game step that changes the task carries an explicit rule (demonstrated on first arrival)
+ok 121 - Every game step that changes the task carries an explicit rule (demonstrated on first arrival)
+  ---
+  duration_ms: 9.983832
+  type: 'test'
+  ...
+# Subtest: F2 self-counted fluency rounds are excluded (unverifiable), so they can never lower or raise the level
+ok 122 - F2 self-counted fluency rounds are excluded (unverifiable), so they can never lower or raise the level
+  ---
+  duration_ms: 0.12299
+  type: 'test'
+  ...
+1..122
+# tests 122
+# suites 0
+# pass 122
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1946.866777

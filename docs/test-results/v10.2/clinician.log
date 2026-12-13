@@ -1,0 +1,6 @@
+PASS MoCA-only pathway: full 8-step workflow issues a code; the device registers with it and receives no scores code KRP7H9K9
+PASS Invalid MoCA values are rejected at the interface and the workflow does not continue 
+PASS CANTAB PDF import: local extraction, identifiers discarded, verification required before activation PAL 3 (2–4), date 2026-03-14
+PASS A new PDF clears every previous CANTAB field (no mixing of reports) 
+PASS Confirmed CANTAB-only programme can be approved; follow-up adds a new dated record without overwriting baseline 
+CLINICIAN PASSED 5 of 5

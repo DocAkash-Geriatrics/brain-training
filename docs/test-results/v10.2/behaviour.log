@@ -1,0 +1,10 @@
+PASS AUDIT REPRODUCTION — Quick Look Standard, "Too difficult" at two successive check-ins blocks L4-distract → L3-both → L2-star; saved L2-star; 159 displayed-level samples matched
+PASS "A little tired" never advances (perfect answers) L4-distract → L4-distract → L4-distract
+PASS "Comfortable" with all answers right: automatic progression applies L4-distract → L5-adaptive → L6-similar
+PASS Stop request at the break is respected: one block, session not completed 
+PASS Break: never harder, break time is not active practice breakMs 90 kept separate from activeMs 1765
+PASS Mid-block "Make it easier" ends the block; a fresh block starts one step lower; no mixed levels switch-announced → switch-paused → single-rule → single-rule
+PASS Wrong answers throughout: comprehension unconfirmed, never advanced, practice-only interpretation status guided; blocks watch-turn → watch-turn
+PASS Correct and incorrect answers are recorded as such (Switch, Shapes, Everyday) numerators and denominators match the trial records
+PASS Caregiver-assisted responses are distinguishable and do not drive automatic progression helper trials kept, excluded from progression with reason
+BEHAVIOUR PASSED 9 of 9

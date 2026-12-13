@@ -18,6 +18,8 @@ import { runActivity } from './flow/gameflow.js';
 import { suggestion, DOMS, ALLOCATION_VERSION } from './clinic/allocation.js';
 import { weekSchedule } from './clinical/scheduler.js';
 import { renderClinician } from './clinic/clinician.js';
+import * as PD from './flow/programme-device.js';
+import { programmeHome, routinePage } from './flow/programme-home.js';
 import * as mock from './dev/mock-backend.js';
 
 const app = document.getElementById('app');
@@ -74,7 +76,8 @@ async function route() {
   if (r === 'help') return help();
   if (r === 'settings') return settingsPage();
   if (r === 'who') return whoIsUsing();
-  if (r === 'play') return play(parts[1], parts[2]);
+  if (r === 'routine' && PD.hasProgramme(me)) return routinePage({ me, screen, go });
+  if (r === 'play') return play(parts[1], parts[2], parts[3]);
   history.replaceState(null, '', '#/home'); return home();
 }
 function screen(kids, { nav = true } = {}) {
@@ -259,6 +262,7 @@ function ring(min, target) {
   return `<svg width="110" height="110" viewBox="0 0 110 110" role="img" aria-label="${T('{a} of {b} minutes today', 'आज {b} में से {a} मिनट', { a: min, b: target })}"><circle cx="55" cy="55" r="${R}" fill="none" stroke="var(--surface2)" stroke-width="12"/>${arc ? `<circle cx="55" cy="55" r="${R}" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C * f} ${C}" transform="rotate(-90 55 55)"/>` : ""}<text x="55" y="62" text-anchor="middle" font-size="24" font-weight="800" fill="var(--ink)">${min}/${target}</text></svg>`;
 }
 function home() {
+  if (PD.hasProgramme(store.profile())) return programmeHome({ me: store.profile(), screen, go, rerender: home });
   const t = todayInfo(), resume = store.get(store.k(t.me.id, 'resume'), null);
   const rg = byId(resume && resume.game);
   const g = t.game, m = g ? (t.mode ? g.modes.find(x => x.id === t.mode) || g.modes[0] : g.modes[0]) : null;
@@ -295,20 +299,27 @@ function syncNote() {
 /* ---------- activities ---------- */
 function activities() {
   const me = store.profile(), focus = new Set((me.plan && me.plan.focus) || []);
-  screen([h('h1', { text: T('All activities', 'सभी गतिविधियाँ') }), h('p', { class: 'note', text: T('You can play any activity, any time.', 'आप कोई भी गतिविधि, कभी भी खेल सकते हैं।') }),
+  screen([h('h1', { text: PD.hasProgramme(me) ? T('Optional practice', 'वैकल्पिक अभ्यास') : T('All activities', 'सभी गतिविधियाँ') }), h('p', { class: 'note', text: PD.hasProgramme(me) ? T('These are optional and just for enjoyment. Your planned activities are on the home page.', 'ये वैकल्पिक हैं, बस आनंद के लिए। आपकी नियोजित गतिविधियाँ होम पेज पर हैं।') : T('You can play any activity, any time.', 'आप कोई भी गतिविधि, कभी भी खेल सकते हैं।') }),
     h('div', { class: 'actlist' }, GAMES.filter(g => !(me.plan && me.plan.programme) || me.plan.programme.activities.some(a => a.game === g.id)).flatMap(g => [
       h('h2', { class: 'acthead' }, [h('span', { text: L(g.name) }), (me.plan && me.plan.weights && me.plan.weights[g.id] >= 3) ? h('span', { class: 'tag', text: T('suggested for you', 'आपके लिए सुझाई') }) : null]),
       h('p', { class: 'note', text: L(g.domain) }),
       h('div', { class: 'modes' }, g.modes.filter(m => !(me.plan && me.plan.programme) || me.plan.programme.activities.some(a => a.id === g.id + ':' + m.id)).map(m => btn(L(m.name), () => go(`#/play/${g.id}/${m.id}`), { kind: 'secondary' })))
     ]))]);
 }
-async function play(gid, mid) {
+async function play(gid, mid, partIn) {
   const g = byId(gid); if (!g) return go('#/home', true);
   const m = modeOf(g, mid), me = store.profile();
+  /* prescribed training (a block started from home, with its time budget) versus optional free practice (§27) */
+  let pathway = 'free', part = null, blockRef = null, timeBudgetMs = null;
+  if (PD.hasProgramme(me)) {
+    const b = PD.takeActiveBlock(me, g.id, m.id, partIn || null);
+    if (b) { pathway = 'prescribed'; part = b.part; blockRef = b.ref; timeBudgetMs = b.minutes * 60000; } else pathway = 'optional';
+  }
   if (me.plan && me.plan.programme && !me.plan.programme.activities.some(a => a.id === g.id + ':' + m.id)) return go('#/activities', true);   // clinician exclusions are always respected
   playing = true; clear(app);
   try {
     await runActivity({ app, game: g, mode: m, startTier: (me.plan && me.plan.startTier) || 'supported', clinicianOverride: me.plan ? Object.assign({}, me.plan.levelOverride || {}, { bounds: me.plan.levelBounds || null }) : null,
+      pathway, part, blockRef, timeBudgetMs,
       onExit: where => { playing = false; go(where === 'activities' ? '#/activities' : '#/home', true); } });
     playing = false;   // the summary stays on screen; navigation works again
   } catch (e) { console.error(e); playing = false; go('#/home', true); }
