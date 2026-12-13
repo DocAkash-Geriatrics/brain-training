@@ -61,7 +61,7 @@ const game = {
     { id: 'letter', name: lang() === 'hi' ? ['Starting sound', 'शुरुआती ध्वनि'] : ['Letter words', 'अक्षर से शब्द'], kind: 'fluency', steps: [{ id: 'start-90s', tier: 'supported', secs: 90 }, { id: 'start-60s', tier: 'standard', secs: 60 }], blocks: 2, chance: 0, minTrials: 1, guidedTrials: 0, check: { n: 1, pass: 1 }, algorithmVersion: 'fluency-2.0', runBlock: (ctx, step) => fluency(ctx, step, 'letter') },
     { id: 'naming', name: ['Name the picture', 'चित्र का नाम'], kind: 'naming', steps: [{ id: 'common-3', tier: 'supported', opts: 3 }, { id: 'common-4', tier: 'standard', opts: 4 }], blocks: 2, blockSize: 6, chance: 0, minTrials: 4, guidedTrials: 1, check: { n: 2, pass: 1 }, algorithmVersion: 'naming-2.0' },
     { id: 'gap', name: ['Finish the sentence', 'वाक्य पूरा करें'], kind: 'gap', steps: [{ id: 'gap-3', tier: 'supported', opts: 3 }, { id: 'gap-4', tier: 'standard', opts: 4 }], blocks: 2, blockSize: 5, chance: 0, minTrials: 4, guidedTrials: 1, check: { n: 2, pass: 1 }, algorithmVersion: 'gap-2.0' },
-    { id: 'sort', name: ['Picture sort (tap only)', 'चित्र छाँटें (सिर्फ़ छूकर)'], kind: 'sort', steps: [{ id: 'six-pictures', tier: 'supported', n: 6 }, { id: 'eight-pictures', tier: 'standard', n: 8 }, { id: 'ten-pictures', tier: 'advanced', n: 10 }], blocks: 2, blockSize: 4, chance: 0.5, minTrials: 3, guidedTrials: 1, check: { n: 2, pass: 1 }, algorithmVersion: 'sort-2.0' }
+    { id: 'sort', name: ['Picture sort (tap only)', 'चित्र छाँटें (सिर्फ़ छूकर)'], kind: 'sort', steps: [{ id: 'six-pictures', tier: 'supported', n: 6 }, { id: 'eight-pictures', tier: 'standard', n: 8 }, { id: 'ten-pictures', tier: 'advanced', n: 10 }], blocks: 2, blockSize: 4, chance: 0, minTrials: 3, guidedTrials: 1, check: { n: 2, pass: 1 }, algorithmVersion: 'sort-2.0' }
   ],
   intro(mode) {
     const m = { fluency: mode.id === 'letter' ? (lang() === 'hi' ? ['आपको एक ध्वनि दी जाएगी, जैसे "क"।', 'उस ध्वनि से शुरू होने वाले जितने शब्द याद आएँ, बोलिए।'] : [T('You will be given a letter, like P.', ''), T('Say as many words as you can that start with that letter.', '')]) : [T('You will be given a group, like fruits.', 'आपको एक समूह दिया जाएगा, जैसे फल।'), T('Say as many things in that group as you can.', 'उस समूह की जितनी चीज़ें याद आएँ, बोलिए।')],
@@ -107,7 +107,7 @@ const game = {
     }
     const r = await ladder(ctx, item, { method, phase, allowCues: true, label: mode.kind });
     await ctx.wait(500);
-    return { correct: r.level === 'independent', unusable: r.independentStatus === 'recognition_failed' };
+    return { correct: r.level === 'independent', chance: 0, unusable: r.independentStatus === 'recognition_failed', excludeReason: r.independentStatus === 'recognition_failed' ? 'recognition_failed' : null, caregiver: r.source === 'caregiver' || undefined };
   },
   summarize(trials, mode) {
     const clin = {};
@@ -217,7 +217,9 @@ async function fluency(ctx, step, kind) {
   ctx.feedback('good', T('Thank you. You found {n} words.', 'धन्यवाद। आपने {n} शब्द बताए।', { n: fl.verifiedUnique + fl.helperConfirmedUnique + (method === 'self' ? fl.unverified : 0) }));
   await ctx.wait(1200);
   /* difficulty: a round counts as "comfortable" when at least 8 unique valid words were found (provisional) */
-  return [{ correct: fl.verifiedUnique + fl.helperConfirmedUnique >= 8 }];
+  /* self-counted rounds have no verifiable outcome: they are recorded but never move the level (v10.1) */
+  if (method === 'self') return [{ correct: null, unusable: true, excludeReason: 'unverified_self_report' }];
+  return [{ correct: fl.verifiedUnique + fl.helperConfirmedUnique >= 8, chance: 0 }];
 }
 function waitUntil(ctx, cond) { return new Promise((res, rej) => { const iv = setInterval(() => { if (ctx.clock.aborted) { clearInterval(iv); rej(new Aborted()); } else if (cond()) { clearInterval(iv); res(); } }, 200); }); }
 

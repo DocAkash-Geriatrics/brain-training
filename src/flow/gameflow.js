@@ -13,25 +13,28 @@ import { SessionRecorder } from '../core/events.js';
 import { DIFFICULTY, SESSION } from '../core/config.js';
 import { rng } from '../core/rng.js';
 import { btn, dialog, feedback, ICON, banner, progressBar } from '../ui/components.js';
+import { eligibility, recommend, decideTransition, comprehensionStatus, INTERPRETABLE } from '../core/transition.js';
 
 const TEST = () => typeof window !== 'undefined' && !!window.__BTS_TEST__;
 
 export async function runActivity({ app, game, mode, onExit, clinicianOverride, startTier }) {
   const steps = mode.steps;
   let stepIdx = difficulty.startingStep(game.id, mode.id, steps, { tier: startTier || 'supported', clinicianOverride });
+  { const bd = clinicianOverride && clinicianOverride.bounds && clinicianOverride.bounds[game.id + ':' + mode.id]; if (bd) stepIdx = Math.max(bd.min ?? 0, Math.min(bd.max ?? steps.length - 1, stepIdx)); }
   const clock = new Clock();
   const rec = new SessionRecorder({ game: game.id, mode: mode.id, algorithmVersion: (mode.algorithmVersion || 'game-1.0') + '/' + DIFFICULTY.algorithmVersion, level: steps[stepIdx].id, tier: steps[stepIdx].tier });
-  let helpRequested = null, finished = false;
+  let helpRequested = null, finished = false, guidedScoring = false, participantAskedEasier = false, nextStart = null;
 
   /* ---------- screen ---------- */
   clear(app);
   const title = h('h1', { class: 'gtitle', text: L(game.name) });
   const sub = h('p', { class: 'gsub', text: L(mode.name) });
+  const lvlEl = h('p', { class: 'glevel', 'aria-live': 'polite' });
   const ctrl = h('div', { class: 'gctrl', role: 'toolbar', 'aria-label': T('Activity controls', 'गतिविधि के बटन') });
   const stage = h('div', { class: 'stage', id: 'stage' });
   const bar = h('div', { class: 'gbar' });
   const fbEl = h('p', { class: 'fb', 'aria-live': 'polite' });
-  const shell = h('main', { class: 'game', id: 'main' }, [h('header', { class: 'ghead' }, [h('div', { class: 'gtt' }, [title, sub]), ctrl]), bar, stage, fbEl]);
+  const shell = h('main', { class: 'game', id: 'main' }, [h('header', { class: 'ghead' }, [h('div', { class: 'gtt' }, [title, sub, lvlEl]), ctrl]), bar, stage, fbEl]);
   app.appendChild(shell);
   const intro = () => game.intro(mode, steps[stepIdx]);
   const ctlBtn = (label, icon, fn) => btn(label, fn, { kind: 'ghost', icon, aria: label });
@@ -117,6 +120,30 @@ export async function runActivity({ app, game, mode, onExit, clinicianOverride, 
   };
   clock.helper = settings.current().helper;
 
+  /* ---------- the ONLY place the level changes (audit 10.1, finding 1) ---------- */
+  const shownRules = new Set();
+  let pendingRuleDemo = false;
+  const ruleOf = i => steps[i].rule || steps[i].task || null;
+  function showLevel() {
+    lvlEl.textContent = steps.length > 1 ? T('Level {a} of {b}', 'स्तर {a} / {b}', { a: stepIdx + 1, b: steps.length }) : '';
+    lvlEl.dataset.level = steps[stepIdx].id; lvlEl.dataset.step = String(stepIdx);
+  }
+  /* apply the result of decideTransition: one level_change event per actual change, with all decision fields */
+  function applyTransition(t, context) {
+    if (t.feedback === 'too_difficult' || t.feedback === 'tired' || t.request === 'easier' || t.choice === 'break') participantAskedEasier = true;
+    rec.event('difficulty_transition', { context, fromIndex: t.from, finalIndex: t.final, recommendedIndex: t.recommended, from: steps[t.from].id, recommended: steps[t.recommended].id, participantFeedback: t.feedback || null, participantChoice: t.choice || null, request: t.request || null, final: steps[t.final].id, changed: t.changed, reason: t.reason, comprehension: rec.comprehension });
+    if (t.changed) rec.event('level_change', { from: steps[t.from].id, recommended: steps[t.recommended].id, participantFeedback: t.feedback || t.request || null, to: steps[t.final].id, reason: t.reason });
+    stepIdx = t.final;
+    rec.setLevel(steps[stepIdx].id, steps[stepIdx].tier);
+    showLevel();
+    if (ruleOf(stepIdx) && !shownRules.has(ruleOf(stepIdx))) pendingRuleDemo = true;
+    return t;
+  }
+  const transition = (o, context) => applyTransition(decideTransition(Object.assign({ current: stepIdx, nSteps: steps.length, bounds: clinicianBounds, fixed: !!(mode.fixedLevel || mode.noDifficulty), comprehension: rec.comprehension || 'demonstrated' }, o)), context);
+  const clinicianBounds = clinicianOverride && clinicianOverride.bounds ? clinicianOverride.bounds[game.id + ':' + mode.id] || null : null;
+  showLevel();
+  rec.displayProbe = () => lvlEl.dataset.level;   // each trial records the level shown on screen when it was recorded
+
   /* ---------- run ---------- */
   let summary = null, completed = false;
   try {
@@ -139,52 +166,82 @@ export async function runActivity({ app, game, mode, onExit, clinicianOverride, 
     /* 5–7. Blocks, feedback, breaks */
     clock.setPhase('active');
     const blocks = mode.blocks || SESSION.blocksPerActivity;
-    let comfortable = stepIdx;
-    for (let b = 0; b < blocks; b++) {
-      rec.setLevel(steps[stepIdx].id, steps[stepIdx].tier);
-      rec.event('block_start', { block: b + 1, step: stepIdx });
-      const res = await block(b, blocks);
-      const scoredN = res.filter(r => r.correct != null && !r.unusable).length, right = res.filter(r => r.correct).length;
-      const d = difficulty.decide({ correct: right, n: scoredN, chance: mode.chance || 0, minTrials: mode.minTrials || Math.min(DIFFICULTY.minBlockTrials, mode.blockSize || 6) });
-      if (d.adjusted != null && d.adjusted >= DIFFICULTY.holdFrom) comfortable = stepIdx; else if (d.decision === 'down') comfortable = Math.max(0, stepIdx - 1);
-      const nextIdx = (mode.fixedLevel || mode.noDifficulty) ? stepIdx : difficulty.next(stepIdx, d.decision, steps);
-      rec.event('block_end', { block: b + 1, step: stepIdx, scoredTrials: scoredN, correct: right, adjustedAccuracy: d.adjusted, decision: d.decision, decisionReason: d.reason, nextStep: nextIdx });
-      if (b < blocks - 1 && !mode.noDifficulty) {
-        const choice = await breakDialog(nextIdx - stepIdx);
-        if (choice === 'stop') { stopReason = 'participant_finished'; break; }
-        if (nextIdx !== stepIdx) rec.event('level_change', { from: steps[stepIdx].id, to: steps[nextIdx].id, reason: d.reason });
-        stepIdx = nextIdx;
+    let extra = 0;
+    for (let b = 0; b < blocks + extra; b++) {
+      if (pendingRuleDemo) await newRuleDemo();
+      rec.event('block_start', { block: b + 1, step: stepIdx, level: steps[stepIdx].id });
+      const blk = await block(b, blocks + extra);
+      const elig = eligibility(blk.results, { fallbackChance: mode.chance || 0 });
+      const rcm = (mode.fixedLevel || mode.noDifficulty) ? null : recommend(elig, { minTrials: mode.minTrials || Math.min(DIFFICULTY.minBlockTrials, mode.blockSize || 6) });
+      rec.event('block_end', { block: b + 1, step: stepIdx, level: steps[stepIdx].id, eligibleTrials: elig.n, scoredTrials: elig.n, correct: elig.right, accuracy: elig.accuracy, meanChance: elig.meanChance, adjustedAccuracy: rcm ? rcm.adjusted : null, decision: rcm ? rcm.decision : 'fixed', decisionReason: rcm ? rcm.reason : 'fixed-level activity', excluded: elig.excluded.map(x => ({ trial: x.trialNo, reason: x.reason })), endedEarly: blk.endedEarly || null, totalTrials: blk.results.length });
+      if (blk.endedEarly === 'easier') {                       // finding 5: a mid-block change ends the block; a fresh block follows
+        const t = transition({ recommendation: null, request: 'easier' }, 'mid_block_request');
+        if (t.offerAlternatives && await alternatives()) break;
+        if (extra < 2) extra++;
+        continue;
       }
+      const last = b >= blocks + extra - 1;
+      if (last || mode.noDifficulty) {
+        /* after the last block: decide where the NEXT session starts. Not a level change in this session.
+           If the participant asked for easier, said tired, or took a break this session, it is never higher. */
+        const t = decideTransition({ current: stepIdx, nSteps: steps.length, recommendation: rcm, bounds: clinicianBounds, fixed: !!(mode.fixedLevel || mode.noDifficulty), comprehension: rec.comprehension || 'demonstrated', feedback: participantAskedEasier ? 'tired' : null });
+        nextStart = t.final;
+        rec.event('next_start_level', { from: steps[stepIdx].id, recommended: steps[t.recommended].id, final: steps[t.final].id, reason: participantAskedEasier ? 'participant asked for easier or rest this session; no increase. ' + t.reason : t.reason });
+        continue;
+      }
+      const preview = decideTransition({ current: stepIdx, nSteps: steps.length, recommendation: rcm, bounds: clinicianBounds, fixed: !!mode.fixedLevel, comprehension: rec.comprehension });
+      const fb = await breakDialog(preview.final - stepIdx);
+      const t = transition({ recommendation: rcm, feedback: fb.feedback, choice: fb.choice }, 'between_blocks');
+      if (t.stop) { stopReason = 'participant_finished'; break; }
+      if (t.offerAlternatives && await alternatives()) break;
+      announceNext(t);
     }
-    difficulty.saveComfortable(game.id, mode.id, comfortable, { stepId: steps[comfortable].id });
+    const saveAt = nextStart != null ? nextStart : stepIdx;
+    difficulty.saveComfortable(game.id, mode.id, saveAt, { stepId: steps[saveAt].id, comprehension: rec.comprehension });
     completed = !stopReason;
   } catch (e) {
     if (!(e instanceof Aborted)) { console.error(e); stopReason = stopReason || 'error: ' + (e && e.message); }
   }
   /* 8. Summary */
   try { summary = game.summarize(rec.trials, mode, steps); } catch (e) { summary = { patient: [], clinician: { error: String(e) } }; }
+  summary.clinician = Object.assign({ comprehensionStatus: { value: rec.comprehension || 'not_recorded', status: 'ok' }, interpretation: { value: INTERPRETABLE(rec.comprehension) || rec.comprehension === 'not_applicable' ? 'independent_scored_practice' : 'practice_only', status: 'ok', note: INTERPRETABLE(rec.comprehension) || rec.comprehension === 'not_applicable' ? undefined : 'comprehension was not independently demonstrated; do not interpret as independent performance' } }, summary.clinician);
   document.removeEventListener('visibilitychange', onVis);
   const time = clock.totals(); clock.stop();
   rec.finish({ completed, reason: stopReason, ledger: time, summary: summary.clinician });
-  if (stopReason && stopReason !== 'left_to_home') store.set(store.k(store.currentId(), 'resume'), { game: game.id, mode: mode.id, at: Date.now() });
+  if (stopReason && stopReason !== 'left_to_home' && stopReason !== 'chose_other_activity') store.set(store.k(store.currentId(), 'resume'), { game: game.id, mode: mode.id, at: Date.now() });
   else store.del(store.k(store.currentId(), 'resume'));
   finished = true;
   if (stopReason === 'left_to_home') { onExit('home'); return; }
+  if (stopReason === 'chose_other_activity') { onExit('activities'); return; }
   showSummary(summary, completed, time);
 
   /* ---------- helpers ---------- */
   async function demo(again = false) {
+    const prevPhase = shell.dataset.phase; shell.dataset.phase = 'demo';
     clock.setPhase('demo'); ctx.clearStage(); ctx.status(again ? T('Here is the example again — just watch', 'यह उदाहरण फिर से — बस देखें') : T('Example — just watch', 'उदाहरण — बस देखें'));
-    rec.event('demo', { again });
+    rec.event('demo', { again, level: steps[stepIdx].id, rule: ruleOf(stepIdx) });
     await game.demo(ctx, mode, steps[stepIdx]);
+    if (ruleOf(stepIdx)) shownRules.add(ruleOf(stepIdx));
+    pendingRuleDemo = false;
     const r = await (async () => { const box = h('div', { class: 'choices row' }); stage.appendChild(box);
       return new Promise(res => { box.append(btn(T('I am ready to try', 'मैं तैयार हूँ'), () => res('go'), { kind: 'primary', big: true }), btn(T('Show me again', 'फिर से दिखाएँ'), () => res('again'), { kind: 'secondary' })); }); })();
+    shell.dataset.phase = prevPhase || '';
     if (r === 'again') return demo(true);
   }
+  /* finding 4: a level that introduces a new rule or response format gets a short example first */
+  async function newRuleDemo() {
+    const phase = clock.phase; clock.setPhase('demo');
+    ctx.clearStage(); stage.appendChild(h('p', { class: 'big', text: T('Something new in this part. Here is a short example.', 'इस हिस्से में कुछ नया है। यह एक छोटा उदाहरण है।') }));
+    const it = intro(); it.lines.slice(0, 2).forEach(x => stage.appendChild(h('p', { text: x })));
+    await ctx.next(T('Show me', 'दिखाइए'));
+    await demo(false);
+    clock.setPhase(phase);
+  }
   async function comprehension() {
-    clock.setPhase('guided');
+    clock.setPhase('guided'); shell.dataset.phase = 'check';
     const n = mode.check ? mode.check.n : 3, need = mode.check ? mode.check.pass : 2;
-    if (mode.simple || n === 0) return 'ok';
+    const helperOn = () => settings.current().helper;
+    if (mode.simple || n === 0) { rec.comprehension = comprehensionStatus({ noCheck: true }); rec.event('comprehension_status', { status: rec.comprehension }); return 'ok'; }
     for (let attempt = 1; attempt <= 3; attempt++) {
       let right = 0;
       for (let i = 0; i < n; i++) {
@@ -193,66 +250,102 @@ export async function runActivity({ app, game, mode, onExit, clinicianOverride, 
         if (r && r.correct) right++;
         await ctx.wait(300);
       }
-      rec.event('comprehension_check', { attempt, correct: right, of: n, passed: right >= need });
-      if (right >= need) { ctx.clearStage(); stage.appendChild(h('p', { class: 'big center', text: T('Good. You have got the idea. Now the activity begins.', 'बढ़िया। आप समझ गए। अब गतिविधि शुरू होती है।') })); await ctx.next(T('Begin', 'शुरू करें')); return 'ok'; }
+      rec.event('comprehension_check', { attempt, correct: right, of: n, passed: right >= need, level: steps[stepIdx].id });
+      if (right >= need) {
+        rec.comprehension = comprehensionStatus({ passedOnAttempt: attempt, helperOn: helperOn() });
+        rec.event('comprehension_status', { status: rec.comprehension, attempt });
+        ctx.clearStage(); stage.appendChild(h('p', { class: 'big center', text: T('Good. You have got the idea. Now the activity begins.', 'बढ़िया। आप समझ गए। अब गतिविधि शुरू होती है।') })); await ctx.next(T('Begin', 'शुरू करें')); return 'ok';
+      }
       if (attempt === 1) { ctx.clearStage(); stage.appendChild(h('p', { class: 'big center', text: T('Let us look at the example once more.', 'आइए उदाहरण एक बार और देखें।') })); await ctx.next(T('Watch again', 'फिर देखें')); await demo(true); }
       else if (attempt === 2) {
-        if (stepIdx > 0) { stepIdx = 0; rec.event('simplified', { to: steps[0].id }); }
+        transition({ request: 'simplest' }, 'comprehension_simplified');
+        if (pendingRuleDemo) await newRuleDemo();
         ctx.clearStage(); stage.appendChild(h('p', { class: 'big center', text: T('Let us try a simpler version.', 'आइए आसान रूप आज़माएँ।') })); await ctx.next(T('Try', 'आज़माएँ'));
       } else {
-        const v = await dialog({ title: T('This one is new — that is alright', 'यह नया है — कोई बात नहीं'), body: T('Many people need a few goes to learn a new activity.', 'नई गतिविधि सीखने में कई लोगों को कुछ बार लगते हैं।'), options: [
-          { label: T('A family member will help me', 'परिवार का कोई सदस्य मदद करेगा'), value: 'helper', kind: 'primary' }, { label: T('Try anyway', 'फिर भी आज़माएँ'), value: 'go' }, { label: T('Skip this activity today', 'आज यह गतिविधि छोड़ें'), value: 'skip' }] });
+        const v = await dialog({ title: T('This one is new — that is alright', 'यह नया है — कोई बात नहीं'), body: T('Many people need a few goes to learn a new activity. You can still practise.', 'नई गतिविधि सीखने में कई लोगों को कुछ बार लगते हैं। आप फिर भी अभ्यास कर सकते हैं।'), options: [
+          { label: T('Practise with hints on the screen', 'स्क्रीन पर संकेतों के साथ अभ्यास'), value: 'guided', kind: 'primary' },
+          { label: T('A family member will help me', 'परिवार का कोई सदस्य मदद करेगा'), value: 'helper' },
+          { label: T('Just practise', 'बस अभ्यास करें'), value: 'go' }, { label: T('Skip this activity today', 'आज यह गतिविधि छोड़ें'), value: 'skip' }] });
         rec.event('comprehension_outcome', { choice: v });
         if (v === 'helper') { settings.update({ helper: true }); clock.helper = true; }
+        if (v === 'guided') { guidedScoring = true; rec.guidedScoring = true; }
+        rec.comprehension = comprehensionStatus({ outcome: v });
+        rec.event('comprehension_status', { status: rec.comprehension, attempt: 3 });
         return v === 'skip' ? 'skip' : 'ok';
       }
     }
     return 'ok';
   }
   async function block(b, blocks) {
+    shell.dataset.phase = 'scored';
     const out = [], streak = new difficulty.MissStreak();
-    if (mode.runBlock) return mode.runBlock(ctx, steps[stepIdx], { block: b, blocks });
+    if (mode.runBlock) {
+      const rs = await mode.runBlock(ctx, steps[stepIdx], { block: b, blocks });
+      const helperNow = settings.current().helper;
+      return { results: (rs || []).map(r => Object.assign({ level: steps[stepIdx].id }, r, { caregiver: helperNow || !!(r && r.caregiver) })), endedEarly: null };
+    }
     const N = mode.blockSize || 8;
     for (let i = 0; i < N; i++) {
       ctx.clearStage(); ctx.progress((b * N + i) / (blocks * N), T('Progress', 'प्रगति'));
-      if (helpRequested) { const hr = helpRequested; helpRequested = null; if (hr === 'demo') await demo(true); if (hr === 'easier' && stepIdx > 0) { rec.event('level_change', { from: steps[stepIdx].id, to: steps[stepIdx - 1].id, reason: 'participant asked for easier' }); stepIdx--; rec.setLevel(steps[stepIdx].id, steps[stepIdx].tier); } ctx.clearStage(); }
-      const r = await game.trial(ctx, mode, steps[stepIdx], { phase: 'scored', guided: false, index: i, block: b });
-      out.push(r || {});
+      if (helpRequested) { const hr = helpRequested; helpRequested = null; if (hr === 'demo') await demo(true); if (hr === 'easier') { rec.event('help_easier_requested', {}); if (stepIdx > (clinicianBounds && clinicianBounds.min || 0)) return { results: out, endedEarly: 'easier' }; if (await alternatives()) throw new Aborted(); } ctx.clearStage(); }
+      const caregiver = settings.current().helper, levelAtStart = steps[stepIdx].id;
+      const r = await game.trial(ctx, mode, steps[stepIdx], { phase: 'scored', guided: guidedScoring, index: i, block: b });
+      out.push(Object.assign({ level: levelAtStart, trialNo: rec.trialNo }, r || {}, { caregiver: caregiver || !!(r && r.caregiver), guided: guidedScoring }));
       if (streak.record(!!(r && r.correct))) {
         streak.reset();
         const v = await dialog({ title: T('Shall we make this easier?', 'क्या इसे आसान कर दें?'), body: T('Some of these were hard. That happens to everyone.', 'इनमें से कुछ कठिन थे। ऐसा सबके साथ होता है।'), options: [
-          { label: T('Watch the example again', 'उदाहरण फिर देखें'), value: 'demo', kind: 'primary' }, { label: T('Make it easier', 'आसान करें'), value: 'easier' }, { label: T('Take a break', 'थोड़ा आराम करें'), value: 'break' }, { label: T('Keep going', 'जारी रखें'), value: 'go' }] });
+          { label: T('Watch the example again', 'उदाहरण फिर देखें'), value: 'demo', kind: 'primary' }, stepIdx > 0 ? { label: T('Make it easier', 'आसान करें'), value: 'easier' } : null, { label: T('Take a break', 'थोड़ा आराम करें'), value: 'break' }, { label: T('Keep going', 'जारी रखें'), value: 'go' }].filter(Boolean) });
         rec.event('struggle_offer', { choice: v });
         if (v === 'demo') await demo(true);
-        if (v === 'easier' && stepIdx > 0) { rec.event('level_change', { from: steps[stepIdx].id, to: steps[stepIdx - 1].id, reason: 'three consecutive misses; participant chose easier' }); stepIdx--; rec.setLevel(steps[stepIdx].id, steps[stepIdx].tier); }
+        if (v === 'easier') return { results: out, endedEarly: 'easier' };
         if (v === 'break') await takeBreak();
       }
       await ctx.wait(250);
     }
-    return out;
+    return { results: out, endedEarly: null };
   }
   async function takeBreak() {
-    clock.setPhase('break'); rec.event('break_start', {});
+    const phase = clock.phase; clock.setPhase('break'); rec.event('break_start', {});
     ctx.clearStage(); stage.appendChild(h('div', { class: 'restbox' }, [h('div', { class: 'breath', 'aria-hidden': 'true' }), h('p', { class: 'big center', text: T('Rest your eyes. Breathe slowly. Continue when you are ready.', 'आँखों को आराम दें। धीरे साँस लें। तैयार हों तो आगे बढ़ें।') })]));
-    await ctx.next(T('I am ready', 'मैं तैयार हूँ')); rec.event('break_end', {}); clock.setPhase('active');
+    await ctx.next(T('I am ready', 'मैं तैयार हूँ')); rec.event('break_end', {}); clock.setPhase(phase === 'break' ? 'active' : phase);
   }
+  /* returns {choice, feedback} — it never changes the level itself */
   async function breakDialog(dir) {
     clock.setPhase('break');
-    const note = dir > 0 ? T('The next set will be a little more challenging.', 'अगला सेट थोड़ा कठिन होगा।') : dir < 0 ? T('The next set will be a little easier.', 'अगला सेट थोड़ा आसान होगा।') : T('The next set stays at the same level.', 'अगला सेट इसी स्तर पर रहेगा।');
-    const v = await dialog({ title: T('Would you like to continue or take a break?', 'जारी रखना चाहेंगे या थोड़ा आराम?'), body: note, options: [
+    const note = dir > 0 ? T('Your answers suggest the next set could be a little more challenging.', 'आपके जवाबों के हिसाब से अगला सेट थोड़ा कठिन हो सकता है।') : dir < 0 ? T('The next set will be a little easier.', 'अगला सेट थोड़ा आसान होगा।') : T('The next set stays at the same level.', 'अगला सेट इसी स्तर पर रहेगा।');
+    const choice = await dialog({ title: T('Would you like to continue or take a break?', 'जारी रखना चाहेंगे या थोड़ा आराम?'), body: note, options: [
       { label: T('Continue', 'जारी रखें'), value: 'go', kind: 'primary', icon: ICON.play }, { label: T('Take a short break', 'थोड़ा आराम'), value: 'break' }, { label: T('Finish for today', 'आज के लिए बस'), value: 'stop' }, { label: T('Ask for help', 'मदद लें'), value: 'help' }] });
-    rec.event('block_choice', { choice: v });
-    if (v === 'break') await takeBreak();
-    if (v === 'help') await helpOverlay();
-    if (SESSION.checkInEveryBlock && v !== 'stop') {
+    rec.event('block_choice', { choice });
+    if (choice === 'stop') { clock.setPhase('active'); return { choice, feedback: null }; }
+    if (choice === 'break') await takeBreak();
+    if (choice === 'help') await helpOverlay();
+    let feedback = null;
+    if (SESSION.checkInEveryBlock) {
       const c = await dialog({ title: T('How are you feeling?', 'आप कैसा महसूस कर रहे हैं?'), body: T('This is optional.', 'यह वैकल्पिक है।'), options: [
         { label: T('Comfortable', 'ठीक हूँ'), value: 'comfortable', kind: 'primary' }, { label: T('A little tired', 'थोड़ा थका हूँ'), value: 'tired' }, { label: T('Too difficult', 'बहुत कठिन है'), value: 'too_difficult' }, { label: T('Prefer to stop', 'रुकना चाहूँगा'), value: 'stop' }, { label: T('Skip', 'छोड़ें'), value: 'skip' }], dismissValue: 'skip' });
       rec.event('check_in', { response: c });
-      if (c === 'stop') { clock.setPhase('active'); return 'stop'; }
-      if (c === 'too_difficult' && stepIdx > 0) { stepIdx--; rec.event('level_change', { from: steps[stepIdx + 1].id, to: steps[stepIdx].id, reason: 'participant reported too difficult' }); }
+      feedback = c === 'skip' ? null : c;
     }
     clock.setPhase('active');
-    return v === 'stop' ? 'stop' : 'go';
+    if (helpRequested === 'easier') { helpRequested = null; feedback = feedback === 'stop' ? 'stop' : 'too_difficult'; }
+    return { choice: choice === 'go' ? null : choice, feedback };
+  }
+  function announceNext(t) {
+    const msg = t.final < t.from ? T('Next set: a little easier.', 'अगला सेट: थोड़ा आसान।') : t.final > t.from ? T('Next set: a little more challenging.', 'अगला सेट: थोड़ा कठिन।') : T('Next set: same level.', 'अगला सेट: वही स्तर।');
+    ctx.feedback('', msg);
+  }
+  /* at the easiest level and still too hard: offer support instead of a lower level. Returns true to end the activity. */
+  async function alternatives() {
+    const v = await dialog({ title: T('This is already the easiest level', 'यह पहले से सबसे आसान स्तर है'), body: T('What would help most?', 'किससे सबसे ज़्यादा मदद होगी?'), options: [
+      { label: T('Watch a guided example', 'मदद वाला उदाहरण देखें'), value: 'demo', kind: 'primary' }, { label: T('A family member will help me', 'परिवार का कोई सदस्य मदद करेगा'), value: 'helper' },
+      { label: T('Try a different activity', 'कोई दूसरी गतिविधि'), value: 'other' }, { label: T('Take a break', 'थोड़ा आराम करें'), value: 'break' }, { label: T('Finish for today', 'आज के लिए बस'), value: 'stop' }] });
+    rec.event('easiest_level_alternatives', { choice: v });
+    if (v === 'demo') { await demo(true); guidedScoring = true; rec.guidedScoring = true; }
+    if (v === 'helper') { settings.update({ helper: true }); clock.helper = true; }
+    if (v === 'break') await takeBreak();
+    if (v === 'other') { stopReason = 'chose_other_activity'; return true; }
+    if (v === 'stop') { stopReason = 'participant_finished'; return true; }
+    return false;
   }
   function showSummary(s, done, time) {
     clock.setPhase && null;

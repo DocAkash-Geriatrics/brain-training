@@ -146,6 +146,10 @@ export async function filler(ctx, seconds, { onItem = null, extraButton = null }
   while (performance.now() < end) {
     ctx.clearStage(); n++;
     const kind = ['match', 'colour', 'find', 'sort'][n % 4];
+    /* v10.1: every item updates the watcher BEFORE the "I remember" button is built, so a press is always judged
+       against what is on screen now (colour items show no picture, so they are never targets). */
+    const pics = kind === 'colour' ? null : ctx.rng.sample(FILL_PICS, kind === 'find' ? 6 : 3);
+    if (onItem) onItem(pics ? pics[0] : null);
     if (extraButton) ctx.stage.appendChild(extraButton());
     if (kind === 'colour') {
       const c = ctx.rng.pick(COLOURS); ctx.status(T('Tap the same colour', 'वही रंग छुएँ'));
@@ -153,8 +157,7 @@ export async function filler(ctx, seconds, { onItem = null, extraButton = null }
       const opts = ctx.rng.shuffle(COLOURS).map(x => ({ value: x[0], label: L(x[1]), html: `<span class="swatch" style="background:${x[0]}"></span>`, correct: x[0] === c[0] }));
       const r = await ctx.choose(opts, { layout: 'grid' }); ctx.mark(r, opts);
     } else {
-      const pics = ctx.rng.sample(FILL_PICS, kind === 'find' ? 6 : 3), target = pics[0];
-      if (onItem) onItem(target);
+      const target = pics[0];
       ctx.status(kind === 'find' ? T('Find this picture', 'यह चित्र ढूँढिए') : kind === 'sort' ? T('Which is the same?', 'कौन-सा वैसा ही है?') : T('Tap the same picture', 'वही चित्र छुएँ'));
       ctx.stage.appendChild(h('div', { class: 'cuepic', html: art(target, { size: 80 }) }));
       const opts = ctx.rng.shuffle(pics).map(p => ({ value: p, html: art(p, { size: 56 }), aria: p, correct: p === target }));

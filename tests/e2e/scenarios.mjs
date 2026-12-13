@@ -128,13 +128,22 @@ await t('speech recognition unavailable: falls back to self-check', async () => 
   const m = await p.evaluate(() => localStorage.getItem('bts10:' + JSON.parse(localStorage.getItem('bts10:accounts')).current + ':answerMethod'));
   assert(m === '"self"', 'method ' + m); await p.context().close();
 });
-await t('speech recognition denied: clear message, then self-check', async () => {
+await t('speech recognition denied (both SpeechRecognition APIs): explanation, can continue, self-check, not a cognitive error', async () => {
   const p = await newPage(b, { extra: {} });
-  await p.addInitScript(() => { window.webkitSpeechRecognition = function () { this.start = () => setTimeout(() => this.onerror && this.onerror({ error: 'not-allowed' }), 20); this.abort = () => {}; }; });
+  await p.addInitScript(() => { const Deny = function () { this.start = () => setTimeout(() => this.onerror && this.onerror({ error: 'not-allowed' }), 20); this.abort = () => {}; this.stop = () => {}; };
+    window.SpeechRecognition = Deny; window.webkitSpeechRecognition = Deny; });
   await p.reload(); await register(p, { code: 'DEMOSTD1', name: 'Devi' });
-  await startActivity(p, 'm2', 'names');
+  await p.evaluate(() => { location.hash = '#/play/m6/naming'; }); await p.waitForSelector('.game .intro');
   for (let i = 0; i < 300 && !(await p.$('text=Speak to the phone')); i++) { const tc = await p.$('.stage [data-tc="1"]:not([disabled])'); if (tc) await tc.click(); else { const nb = await p.$('.stage .nextbtn, .stage .choices button.primary'); if (nb) await nb.click(); else { const d = await p.$('.scrim button.primary'); if (d) await d.click(); } } await p.waitForTimeout(80); }
-  await p.getByRole('button', { name: /Speak to the phone/ }).click(); await p.waitForSelector('text=microphone is blocked'); await p.context().close();
+  await p.getByRole('button', { name: /Speak to the phone/ }).click();
+  await p.waitForSelector('text=microphone is blocked');
+  await p.getByRole('button', { name: 'Continue' }).click();                     // the participant can continue
+  await p.waitForSelector('text=Show the answer');                               // ...with the self-check method
+  const ev = await p.evaluate(() => { const a = JSON.parse(localStorage.getItem('bts10:accounts')); return { m: localStorage.getItem('bts10:' + a.current + ':answerMethod'), ev: JSON.parse(localStorage.getItem('bts10:' + a.current + ':events')) }; });
+  assert(ev.m === '"self"', 'method ' + ev.m);
+  const mt = ev.ev.find(e => e.type === 'mic_test'); assert(mt && mt.ok === false && mt.error === 'denied', 'mic_test ' + JSON.stringify(mt));
+  assert(!ev.ev.some(e => e.type === 'trial' && e.phase === 'scored' && e.correct === false && /recognition|denied/.test(String(e.independentStatus))), 'permission failure scored as an error');
+  await p.context().close(); return 'denied via SpeechRecognition and webkitSpeechRecognition; method self-check; no error trial';
 });
 await t('caregiver (helper) mode: answer hidden until the helper reveals it', async () => {
   const p = await newPage(b); await register(p, { code: 'DEMOSTD1', name: 'Helper' });

@@ -1,4 +1,4 @@
-# Brain Training Studio — version 10 (Phase 1, development branch)
+# Brain Training Studio — version 10.1 (Phase 1, development branch)
 
 Gentle, bilingual (English / Hindi) practice activities for older adults with memory or thinking concerns, used under the guidance of a clinic. Clinicians give each participant a clinic code; optional MoCA section scores or CANTAB percentiles entered on the clinic side change **which practice activities are suggested more often**. This is a practice tool, not a test, and it makes no diagnosis.
 
@@ -19,10 +19,12 @@ Useful URL options for testing: `?seed=7` (repeatable random choices).
 ## Tests
 
 ```bash
-node --test tests/unit/*.test.mjs                       # 19 unit tests (no browser)
+node --test tests/unit/*.test.mjs                       # 42 unit tests (no browser)
 cd tests && npm install && node e2e/all-modes.mjs perfect   # plays every activity mode in Chromium
 node e2e/all-modes.mjs zero                             # every mode, wrong answers
 node e2e/scenarios.mjs                                  # registration, accounts, pause, offline, widths…
+node e2e/behaviour.mjs                                  # v10.1 difficulty, scoring and comprehension regressions
+node e2e/all-modes.mjs mixed                            # every mode, mixed answers (all runs check numerical invariants)
 ```
 
 The end-to-end scripts expect a server on `http://localhost:8765/` (`python3 -m http.server 8765` from the repository root) and a Chromium path in `CHROME` if not the default.

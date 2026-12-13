@@ -3,18 +3,22 @@
 const SKIP = /Undo|वापस|Show again|फिर दिखाएँ|Show me again|फिर से दिखाएँ|Watch the example|उदाहरण फिर|calculator|कैलकुलेटर|Look at the chart|चार्ट देखें|Open the calendar|कैलेंडर खोलें|\+1|Repeated|दोहराया|Not sure it fits|पक्का नहीं|Listen|सुनें|Play a test/;
 const DIALOG_PREF = /^(Continue|जारी रखें|Comfortable|ठीक हूँ|Keep going|OK, continue|ठीक है, आगे|Back to the activity|गतिविधि पर लौटें|Try anyway|फिर भी आज़माएँ|Stay here|यहीं रहें)$/;
 
-export async function playActivity(page, { strategy = 'perfect', timeoutMs = 180000, onStep = null } = {}) {
+export async function playActivity(page, { strategy = 'perfect', timeoutMs = 180000, onStep = null, checkIn = null, breakChoice = null, dialogs = [] } = {}) {
   const t0 = Date.now(); let idle = 0, n = 0;
   while (Date.now() - t0 < timeoutMs) {
     n++;
     if (onStep) await onStep(n);
-    const did = await page.evaluate((strategy) => {
+    const did = await page.evaluate(([strategy, checkIn, breakChoice, dialogs]) => {
       const vis = el => el && el.offsetParent !== null && !el.disabled;
       const click = el => { el.setAttribute('data-clicked', '1'); el.click(); return true; };
       const txt = el => (el.innerText || el.getAttribute('aria-label') || '').trim();
-      const wrong = strategy === 'zero' || (strategy === 'mixed' && Math.random() < 0.4);
+      const scoredPhase = (document.querySelector('.game') || {}).dataset?.phase === 'scored' && !document.querySelector('.scrim');
+      const wrong = strategy === 'zero' || (strategy === 'mixed' && Math.random() < 0.4) || (strategy === 'scoredWrong' && scoredPhase);
       const scrim = document.querySelector('.scrim .dialog');
-      if (scrim) { const bs = [...scrim.querySelectorAll('button')]; const b = bs.find(x => /[✓]?\s*/.test('') && new RegExp(String.raw`^(Continue|जारी रखें|Comfortable|ठीक हूँ|Keep going|OK, continue|ठीक है, आगे|Back to the activity|गतिविधि पर लौटें|Try anyway|फिर भी आज़माएँ|Stay here|यहीं रहें)$`).test(txt(x))) || bs[0]; return click(b) && 'dialog:' + txt(b); }
+      if (scrim) { const bs = [...scrim.querySelectorAll('button')]; const title = (scrim.querySelector('h2') || {}).innerText || '';
+        for (const [re, label] of dialogs) if (new RegExp(re).test(title)) { const want = bs.find(x => txt(x).includes(label)); if (want) return click(want) && 'dialog-rule:' + label; }
+        if (checkIn && /How are you feeling|आप कैसा महसूस/.test(title)) { const want = bs.find(x => txt(x) === checkIn); if (want) return click(want) && 'checkin:' + checkIn; }
+        if (breakChoice && /continue or take a break|जारी रखना चाहेंगे/.test(title)) { const want = bs.find(x => txt(x).includes(breakChoice)); if (want) return click(want) && 'break:' + breakChoice; } const b = bs.find(x => /[✓]?\s*/.test('') && new RegExp(String.raw`^(Continue|जारी रखें|Comfortable|ठीक हूँ|Keep going|OK, continue|ठीक है, आगे|Back to the activity|गतिविधि पर लौटें|Try anyway|फिर भी आज़माएँ|Stay here|यहीं रहें)$`).test(txt(x))) || bs[0]; return click(b) && 'dialog:' + txt(b); }
       if (document.querySelector('.summary')) return 'SUMMARY';
       const stage = document.querySelector('.stage'); if (!stage) return 'nostage';
       const num = stage.querySelector('.numin[data-answer]:not([data-filled])');
@@ -45,7 +49,7 @@ export async function playActivity(page, { strategy = 'perfect', timeoutMs = 180
       const any = [...stage.querySelectorAll('.choices button, .confirmrow button')].filter(b => vis(b) && !b.hasAttribute('data-clicked') && !new RegExp(String.raw`Undo|वापस|Show again|फिर दिखाएँ|Show me again|फिर से दिखाएँ|Watch the example|calculator|कैलकुलेटर|Look at the chart|चार्ट देखें|Open the calendar|कैलेंडर खोलें|\+1|Repeated|दोहराया|Not sure it fits|पक्का नहीं|Listen|सुनें`).test(txt(b)));
       if (any.length) { const b = wrong && any.length > 1 ? any[any.length - 1] : any[0]; return click(b) && 'choice:' + txt(b).slice(0, 30); }
       return null;
-    }, strategy);
+    }, [strategy, checkIn, breakChoice, dialogs]);
     if (did === 'SUMMARY') return { ok: true, steps: n, ms: Date.now() - t0 };
     if (!did) { idle++; if (idle > 400) return { ok: false, reason: 'stuck', steps: n }; await page.waitForTimeout(100); }
     else { idle = 0; await page.waitForTimeout(60); }

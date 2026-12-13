@@ -66,7 +66,7 @@ const game = {
   art: () => art('calendar', { size: 80 }) + tabSvg(TABLETS[0], 56),
   modes: [
     { id: 'medbox', name: ['Practice medicine box', 'अभ्यास दवा-डिब्बा'], kind: 'medbox', notice: MED_BANNER, steps: [{ id: '1-tablet', tier: 'supported', n: 1 }, { id: '2-tablets', tier: 'standard', n: 2 }, { id: '3-tablets', tier: 'advanced', n: 3 }], blocks: 2, blockSize: 3, chance: 0, minTrials: 3, guidedTrials: 1, check: { n: 1, pass: 1 }, algorithmVersion: 'medbox-2.0' },
-    { id: 'hisaab', name: ['Hisaab (shopping sums)', 'हिसाब'], kind: 'hisaab', steps: [{ id: 'total-2', tier: 'supported', subs: ['total'], lv: 0 }, { id: 'total-change', tier: 'standard', subs: ['total', 'change'], lv: 1 }, { id: 'mixed', tier: 'standard', subs: ['total', 'change', 'compare', 'budget'], lv: 2 }, { id: 'mixed-4', tier: 'advanced', subs: ['change', 'compare', 'budget'], lv: 3 }], blocks: 2, blockSize: 4, chance: 0, minTrials: 4, guidedTrials: 1, check: { n: 2, pass: 1 }, algorithmVersion: 'hisaab-2.0' },
+    { id: 'hisaab', name: ['Hisaab (shopping sums)', 'हिसाब'], kind: 'hisaab', steps: [{ id: 'total-2', tier: 'supported', rule: 'total', subs: ['total'], lv: 0 }, { id: 'total-change', tier: 'standard', rule: 'change', subs: ['total', 'change'], lv: 1 }, { id: 'mixed', tier: 'standard', rule: 'mixed', subs: ['total', 'change', 'compare', 'budget'], lv: 2 }, { id: 'mixed-4', tier: 'advanced', rule: 'mixed', subs: ['change', 'compare', 'budget'], lv: 3 }], blocks: 2, blockSize: 4, chance: 0, minTrials: 4, guidedTrials: 1, check: { n: 2, pass: 1 }, algorithmVersion: 'hisaab-2.0' },
     { id: 'calendar', name: ['Calendar planning', 'कैलेंडर'], kind: 'calendar', steps: [{ id: 'one-event', tier: 'supported', n: 1 }, { id: 'three-events', tier: 'standard', n: 3 }, { id: 'five-events', tier: 'advanced', n: 5 }], blocks: 2, blockSize: 4, chance: 1 / 7, minTrials: 4, guidedTrials: 1, check: { n: 2, pass: 1 }, algorithmVersion: 'calendar-2.0' },
     { id: 'staysafe', name: ['Stay Safe', 'सुरक्षित रहें'], kind: 'staysafe', steps: [{ id: 'all-types', tier: 'supported' }], fixedLevel: true, blocks: 2, blockSize: 4, chance: 1 / 3, minTrials: 4, guidedTrials: 1, check: { n: 1, pass: 1 }, algorithmVersion: 'staysafe-2.0' }
   ],
@@ -77,9 +77,15 @@ const game = {
       staysafe: [T('Read a short situation and choose the safest thing to do.', 'एक छोटी स्थिति पढ़िए और सबसे सुरक्षित क़दम चुनिए।'), T('All names, numbers and links here are made up and do not work.', 'यहाँ के सभी नाम, नंबर और लिंक बनावटी हैं और काम नहीं करते।')] }[mode.kind];
     return { lines: m, say: m.join(' ') };
   },
-  async demo(ctx, mode) {
+  async demo(ctx, mode, step) {
     if (mode.kind === 'medbox') { ctx.stage.append(banner(L(MED_BANNER), 'warn'), chartEl([{ t: TABLETS[0], slots: ['morning'] }])); await ctx.say(T('Tablet A, one in the morning. So we put one Tablet A in the morning slot.', 'गोली A, सुबह एक। तो सुबह के खाने में एक गोली A रखेंगे।')); await ctx.wait(1500); return; }
-    if (mode.kind === 'hisaab') { ctx.stage.append(h('p', { class: 'big', text: T('Bread ₹40 + Milk ₹60', 'ब्रेड ₹40 + दूध ₹60') }), h('p', { class: 'big', text: '₹40 + ₹60 = ₹100' })); await ctx.say(T('Forty plus sixty is one hundred.', 'चालीस और साठ, सौ।')); await ctx.wait(1500); return; }
+    if (mode.kind === 'hisaab') {
+      const rule = (step && step.rule) || 'total';
+      const ex = { total: [T('Bread ₹40 + Milk ₹60', 'ब्रेड ₹40 + दूध ₹60'), '₹40 + ₹60 = ₹100', T('Forty plus sixty is one hundred.', 'चालीस और साठ, सौ।')],
+        change: [T('Bill ₹100. You pay with a ₹200 note.', 'बिल ₹100। आप ₹200 का नोट देते हैं।'), '₹200 − ₹100 = ₹100', T('The change is two hundred minus one hundred: one hundred rupees.', 'वापसी: दो सौ में से सौ घटाकर, सौ रुपये।')],
+        mixed: [T('New: some questions ask which is the better buy, or what fits your money. You tap a choice for those.', 'नया: कुछ सवालों में पूछा जाएगा कि कौन-सा सस्ता है, या पैसों में क्या आएगा। उनके लिए विकल्प छूना है।'), T('1 pack ₹40, or 2 packs together ₹70 → 2 packs together', '1 पैकेट ₹40, या 2 पैकेट साथ ₹70 → 2 पैकेट साथ'), T('Two single packs would cost eighty, so two together for seventy is the better buy.', 'दो अलग पैकेट अस्सी के होते, इसलिए सत्तर में दो साथ सस्ते हैं।')] }[rule];
+      ctx.stage.append(h('p', { class: 'big', text: ex[0] }), h('p', { class: 'big', text: ex[1] })); await ctx.say(ex[2]); await ctx.wait(1500); return;
+    }
     if (mode.kind === 'calendar') { ctx.stage.append(h('p', { class: 'big', text: T('Eye check-up: Thursday', 'आँखों की जाँच: गुरुवार') })); await ctx.say(T('Remember the day, then answer.', 'दिन याद रखिए, फिर जवाब दीजिए।')); await ctx.wait(1500); return; }
     ctx.stage.append(h('p', { class: 'big', text: L(SCAM_TYPES[0].s) }), h('p', { class: 'big', text: '✓ ' + L(SCAM_TYPES[0].o[1]) })); await ctx.say(L(SCAM_TYPES[0].why)); await ctx.wait(1500);
   },
@@ -151,9 +157,9 @@ async function hisaab(ctx, mode, step, phase, guided) {
   }
   ctx.stage.appendChild(h('div', { class: 'explain' }, [h('h3', { text: T('How to work it out', 'ऐसे निकालें') }), ...item.steps.map(s => h('p', { text: s }))]));
   ctx.feedback(correct ? 'good' : 'bad', correct ? T('Correct.', 'सही।') : T('Here are the steps.', 'ये रहे तरीक़े।'));
-  ctx.rec.trial(phase, { stimulusId: 'hisaab-' + sub, subtype: sub, calculator: calcUsed, correct, rtMs: r.rtMs, responseCategory: correct ? 'correct' : r.value == null ? 'no_answer' : 'error' });
+  ctx.rec.trial(phase, { chance: item.choices ? 1 / item.choices.length : 0, stimulusId: 'hisaab-' + sub, subtype: sub, calculator: calcUsed, correct, rtMs: r.rtMs, responseCategory: correct ? 'correct' : r.value == null ? 'no_answer' : 'error' });
   await ctx.next(T('Next', 'आगे'), 'secondary');
-  return { correct };
+  return { correct, chance: item.choices ? 1 / item.choices.length : 0 };
 }
 function buildCalc(el, onResult) {
   let expr = ''; const disp = h('output', { class: 'calcdisp', text: '0' });
@@ -176,7 +182,7 @@ async function calendar(ctx, mode, step, phase, guided) {
   ctx.feedback(r.correct ? 'good' : 'bad', r.correct ? T('Right.', 'सही।') : T('It was {d}.', 'वह {d} था।', { d: L(DAYS[ask.d]) }));
   ctx.rec.trial(phase, { stimulusId: 'cal-' + n, calendarUsed: calUsed, correct: r.correct, rtMs: r.rtMs, responseCategory: (calUsed ? 'assisted_' : 'unaided_') + (r.correct ? 'correct' : 'error') });
   await ctx.wait(r.correct ? 900 : 1800);
-  return { correct: r.correct };
+  return { correct: r.correct, chance: 1 / opts.length };
 }
 
 async function staysafe(ctx, mode, step, phase, guided) {
@@ -190,5 +196,5 @@ async function staysafe(ctx, mode, step, phase, guided) {
   ctx.feedback(r.correct ? 'good' : 'bad', r.correct ? T('That is the safe choice.', 'यही सुरक्षित क़दम है।') : T('The safe choice is ticked.', 'सुरक्षित क़दम पर निशान है।'));
   ctx.rec.trial(phase, { stimulusId: s.type, correct: r.correct, rtMs: r.rtMs, responseCategory: r.correct ? 'safe' : 'unsafe' });
   await ctx.next(T('Next', 'आगे'), 'secondary');
-  return { correct: r.correct };
+  return { correct: r.correct, chance: 1 / opts.length };
 }

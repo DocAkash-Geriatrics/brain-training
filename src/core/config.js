@@ -1,7 +1,7 @@
 /* Central configuration. Everything clinical or numerical here is a PROVISIONAL engineering
    parameter for prototype testing; none of it is a validated cut-off (see docs/VALIDATION_ASSUMPTIONS.md). */
 
-export const APP_VERSION = '10.0.0-dev';
+export const APP_VERSION = '10.1.0-dev';
 export const DATA_SCHEMA = 10;
 
 /* Backend: 'mock' keeps everything in this browser with synthetic data and never contacts Google.
@@ -18,7 +18,7 @@ export function backendMode() {
 
 /* Adaptive difficulty (Section 6). Provisional. */
 export const DIFFICULTY = {
-  algorithmVersion: 'adapt-1.0',
+  algorithmVersion: 'adapt-1.1',
   raiseAt: 0.80,          // adjusted accuracy at or above this over a block: consider one step up
   holdFrom: 0.60,         // 0.60–0.79: stay
   consecutiveMissOffer: 3,// three unsuccessful attempts in a row: offer demo, easier level or break

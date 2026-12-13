@@ -1,5 +1,16 @@
 # Changelog
 
+## 10.1.0-dev — independent audit corrections (branch `version-10-redesign`, not deployed)
+- **Difficulty:** one authoritative transition function (`src/core/transition.js`); participant "Too difficult" can no longer be overwritten; tired/break/help never raise the level; alternatives offered at the easiest level; clinician lowest/highest levels; one `level_change` per actual change; displayed level = recorded level; next-session level respects participant requests.
+- **Scoring:** numerator and denominator from the same eligible trials; exclusion reasons kept; insufficient data never increases difficulty.
+- **Chance:** per-trial guessing probabilities from the options shown (Quick Look 0.5 / 0.125 / 0.0625; Switch "find the rule" 0.25; picture sort 0).
+- **Instructions:** task-specific introductions and examples per level; a short example whenever a new rule appears.
+- **Blocks:** a mid-block "easier" request ends the block; a fresh block starts at the new level.
+- **Comprehension:** session status (demonstrated / uncertain / guided / caregiver-assisted / unconfirmed); practice-only interpretation without demonstrated comprehension.
+- **Fixed during testing:** prospective-memory presses judged against the wrong item; display-interruption check distorted by test speed-up.
+- **Tests:** 23 new unit tests, behavioural browser suite, numerical invariants on all 41 modes; microphone-denial simulation covers both APIs.
+- MoCA–CANTAB allocation unchanged.
+
 ## 10.0.0-dev — Phase 1 redesign (branch `version-10-redesign`, not deployed)
 
 ### Architecture

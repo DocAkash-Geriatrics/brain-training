@@ -112,12 +112,21 @@ function editor(box, plan, rerender) {
       btn('Use these weights', () => { GAME_KEYS.forEach(k => { wIn[k].value = w[k]; }); p.focus = fo; manual = false; }, { kind: 'secondary' }));
     return { w, fo }; };
   [...Object.values(mocaIn), ...Object.values(canIn)].forEach(i => i.addEventListener('input', () => { const r = calc(); if (!manual) { GAME_KEYS.forEach(k => { wIn[k].value = r.w[k]; }); p.focus = r.fo; } }));
-  const ovIn = {}; const ovBox = h('div', null, GAMES.flatMap(g => g.modes.filter(m => m.steps.length > 1).map(m => { const key = g.id + ':' + m.id; ovIn[key] = h('select', { 'aria-label': g.name[0] + ' ' + m.name[0] }, [h('option', { value: '', text: 'adaptive (no override)' }), ...m.steps.map((s, i) => h('option', { value: String(i), text: s.id + ' (' + s.tier + ')', selected: p.levelOverride[key] === i }))]); return h('label', { class: 'small', style: { display: 'block' } }, [g.name[0] + ' — ' + m.name[0] + ': ', ovIn[key]]); })));
+  p.levelBounds = p.levelBounds || {};
+  const ovIn = {}, minIn = {}, maxIn = {};
+  const stepSel = (m, label, cur, blank) => h('select', { 'aria-label': label }, [h('option', { value: '', text: blank }), ...m.steps.map((s, i) => h('option', { value: String(i), text: (i + 1) + ' ' + s.id + ' (' + s.tier + ')', selected: cur === i }))]);
+  const ovBox = h('div', { class: 'tablewrap' }, [h('table', { class: 'data' }, [h('tr', null, ['Activity', 'Start at', 'Lowest allowed', 'Highest allowed'].map(x => h('th', { scope: 'col', text: x }))),
+    ...GAMES.flatMap(g => g.modes.filter(m => m.steps.length > 1).map(m => { const key = g.id + ':' + m.id, bd = p.levelBounds[key] || {};
+      ovIn[key] = stepSel(m, g.name[0] + ' ' + m.name[0] + ' start', p.levelOverride[key], 'adaptive');
+      minIn[key] = stepSel(m, g.name[0] + ' ' + m.name[0] + ' lowest', bd.min, 'no limit');
+      maxIn[key] = stepSel(m, g.name[0] + ' ' + m.name[0] + ' highest', bd.max, 'no limit');
+      return h('tr', null, [h('td', { text: g.name[0] + ' — ' + m.name[0] }), h('td', null, [ovIn[key]]), h('td', null, [minIn[key]]), h('td', null, [maxIn[key]])]); }))])]);
   const err = h('p', { class: 'hint', role: 'alert' });
   const save = async () => {
     const sc = readScores(); const weights = {}; GAME_KEYS.forEach(k => { weights[k] = Math.max(0, Math.min(5, +wIn[k].value || 0)); });
     const levelOverride = {}; Object.entries(ovIn).forEach(([k, s]) => { if (s.value !== '') levelOverride[k] = +s.value; });
-    const out = Object.assign({}, p, { code: code.value.trim().toUpperCase(), label: label.value.trim(), type: type.value, startTier: tier.value, active: active.value === 'yes', weights, levelOverride,
+    const levelBounds = {}; Object.keys(minIn).forEach(k => { const lo = minIn[k].value, hi = maxIn[k].value; if (lo !== '' || hi !== '') { const b = {}; if (lo !== '') b.min = +lo; if (hi !== '') b.max = +hi; if (b.min != null && b.max != null && b.min > b.max) [b.min, b.max] = [b.max, b.min]; levelBounds[k] = b; } });
+    const out = Object.assign({}, p, { code: code.value.trim().toUpperCase(), label: label.value.trim(), type: type.value, startTier: tier.value, active: active.value === 'yes', weights, levelOverride, levelBounds,
       schedule: { daysPerWeek: Math.max(1, Math.min(7, +days.value || 5)), minutesPerSession: Math.max(5, Math.min(60, +mins.value || 15)) }, scores: sc, allocationVersion: ALLOCATION_VERSION });
     if (!plan && out.code && !/^[A-Z0-9]{4,16}$/.test(out.code)) { err.textContent = 'Codes use 4–16 letters or digits (or leave blank to generate one).'; return; }
     const r = await sync.clinicSavePlan(KEY, out, !plan);
@@ -130,7 +139,7 @@ function editor(box, plan, rerender) {
     h('h3', { text: 'Assessment results (optional) — section totals only' }), banner('Enter results already obtained in clinic. They only adjust which practice activities are suggested more often. No item content is collected.', 'info'),
     h('p', { class: 'small', text: 'MoCA section scores' }), mocaBox, h('p', { class: 'small', text: 'CANTAB percentiles' }), canBox, preview,
     h('h3', { text: 'Activity weights (0 = never suggested, 5 = most often)' }), wBox,
-    h('h3', { text: 'Clinician level overrides (start step)' }), ovBox, err,
+    h('h3', { text: 'Clinician difficulty settings' }), h('p', { class: 'small', text: 'Start level, and the lowest and highest levels the automatic engine may use. A participant asking for easier is always honoured down to the lowest allowed level.' }), ovBox, err,
     h('div', { class: 'opt' }, [btn('Save', save, { kind: 'primary' }), btn('Cancel', () => { TAB = 'codes'; rerender(); }, { kind: 'ghost' })]));
   calc();
 }

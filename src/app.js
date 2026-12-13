@@ -285,7 +285,7 @@ async function play(gid, mid) {
   const m = modeOf(g, mid), me = store.profile();
   playing = true; clear(app);
   try {
-    await runActivity({ app, game: g, mode: m, startTier: (me.plan && me.plan.startTier) || 'supported', clinicianOverride: me.plan && me.plan.levelOverride,
+    await runActivity({ app, game: g, mode: m, startTier: (me.plan && me.plan.startTier) || 'supported', clinicianOverride: me.plan ? Object.assign({}, me.plan.levelOverride || {}, { bounds: me.plan.levelBounds || null }) : null,
       onExit: where => { playing = false; go(where === 'activities' ? '#/activities' : '#/home', true); } });
     playing = false;   // the summary stays on screen; navigation works again
   } catch (e) { console.error(e); playing = false; go('#/home', true); }

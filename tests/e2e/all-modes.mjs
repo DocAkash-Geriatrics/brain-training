@@ -1,6 +1,7 @@
 /* Plays every mode of every activity with a given strategy and records the outcome. */
 import { launch, newPage, register } from './helpers.mjs';
 import { playActivity } from './autoplayer.mjs';
+import { check } from './invariants.mjs';
 const strategy = process.argv[2] || 'perfect', only = process.argv[3] || null, language = process.argv[4] || 'English';
 const b = await launch(); const p = await newPage(b, { seed: strategy === 'zero' ? 3 : 11 });
 await register(p, { code: 'DEMOSTD1', name: 'Test' + strategy, language });
@@ -16,7 +17,10 @@ for (const [g, m] of modes) {
   await p.screenshot({ path: shot });
   const summary = await p.evaluate(() => { const ev = JSON.parse(localStorage.getItem('bts10:' + JSON.parse(localStorage.getItem('bts10:accounts')).current + ':events') || '[]'); const s = ev.filter(e => e.type === 'session_summary').pop(); const end = ev.filter(e => e.type === 'session_end').pop(); return { derived: s && s.derived, end: end && { completed: end.completed, reason: end.discontinuationReason } }; });
   const nullText = await p.evaluate(() => /\bnull\b|\bundefined\b|NaN/.test(document.querySelector('.summary')?.innerText || ''));
-  results.push({ g, m, ok: r.ok && !p.errors.length && !nullText, reason: r.reason, ms: r.ms, errors: p.errors.slice(0, 3), nullText, end: summary.end });
+  const allEv = await p.evaluate(() => JSON.parse(localStorage.getItem('bts10:' + JSON.parse(localStorage.getItem('bts10:accounts')).current + ':events') || '[]'));
+  const sid = allEv.filter(e => e.type === 'session_start').pop().sid;
+  const inv = check(allEv.filter(e => e.sid === sid), strategy);
+  results.push({ g, m, ok: r.ok && !p.errors.length && !nullText && !inv.bad.length, reason: r.reason, ms: r.ms, errors: p.errors.slice(0, 3), nullText, end: summary.end, behaviour: inv });
   console.log(JSON.stringify(results[results.length - 1]));
   if (!r.ok) { await p.screenshot({ path: `/tmp/shots/STUCK-${strategy}-${g}-${m}.png` }); }
   await p.evaluate(() => { location.hash = '#/home'; });

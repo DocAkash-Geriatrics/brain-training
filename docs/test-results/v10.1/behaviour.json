@@ -1,0 +1,47 @@
+[
+ {
+  "name": "AUDIT REPRODUCTION — Quick Look Standard, \"Too difficult\" at two successive check-ins",
+  "ok": true,
+  "note": "blocks L4-distract → L3-both → L2-star; saved L2-star; 159 displayed-level samples matched"
+ },
+ {
+  "name": "\"A little tired\" never advances (perfect answers)",
+  "ok": true,
+  "note": "L4-distract → L4-distract → L4-distract"
+ },
+ {
+  "name": "\"Comfortable\" with all answers right: automatic progression applies",
+  "ok": true,
+  "note": "L4-distract → L5-adaptive → L6-similar"
+ },
+ {
+  "name": "Stop request at the break is respected: one block, session not completed",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "Break: never harder, break time is not active practice",
+  "ok": true,
+  "note": "breakMs 84 kept separate from activeMs 1724"
+ },
+ {
+  "name": "Mid-block \"Make it easier\" ends the block; a fresh block starts one step lower; no mixed levels",
+  "ok": true,
+  "note": "switch-announced → switch-paused → single-rule → single-rule"
+ },
+ {
+  "name": "Wrong answers throughout: comprehension unconfirmed, never advanced, practice-only interpretation",
+  "ok": true,
+  "note": "status guided; blocks watch-turn → watch-turn"
+ },
+ {
+  "name": "Correct and incorrect answers are recorded as such (Switch, Shapes, Everyday)",
+  "ok": true,
+  "note": "numerators and denominators match the trial records"
+ },
+ {
+  "name": "Caregiver-assisted responses are distinguishable and do not drive automatic progression",
+  "ok": true,
+  "note": "helper trials kept, excluded from progression with reason"
+ }
+]

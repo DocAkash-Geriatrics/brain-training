@@ -1,50 +1,30 @@
-# Phase 1 checklist (status on 12 December 2026)
+# Implementation checklist — version 10.1 (13 December 2026)
 
-Legend: ✅ done and tested · 🟡 done, needs human or clinical review · ⏳ not done in Phase 1
+Columns: **Impl** implemented in code · **Unit** covered by unit tests · **Browser** exercised in automated Chromium tests · **Behav** recorded numbers/levels asserted (not just "summary reached") · **Clinician** clinical review · **Users** human usability testing · **Science** scientific validation.
+✅ done · ⏳ pending · — not applicable. Nothing in this table is clinically or scientifically validated.
 
-## Tests actually run (results in `docs/test-results/`)
-| Suite | Result |
-|---|---|
-| Unit tests (`node --test tests/unit/*.test.mjs`) | ✅ 19 of 19 passed |
-| Every mode of every activity, correct answers (41 modes) | ✅ 41 of 41 completed, no page errors, no "null/undefined/NaN" on summaries |
-| Every mode, wrong answers | ✅ 41 of 41 |
-| Every mode, mixed answers | ✅ 41 of 41 |
-| Scenario tests (registration valid/invalid/inactive/offline, Back/Refresh, returning user, shared device, language, Hindi onboarding, pause/resume, stop and resume point, background, offline sync, sync failure, refresh mid-activity, speech recognition unavailable and denied, helper mode, keyboard only, six widths × two text sizes, clinician view, v9 migration) | ✅ 22 of 22 |
+| Area | Impl | Unit | Browser | Behav | Clinician | Users | Science |
+|---|---|---|---|---|---|---|---|
+| Single difficulty-transition function, priority order | ✅ | ✅ | ✅ | ✅ | ⏳ | ⏳ | ⏳ |
+| "Too difficult" lowers one step; never overwritten (audit reproduction) | ✅ | ✅ | ✅ | ✅ | ⏳ | ⏳ | — |
+| Alternatives at the easiest level | ✅ | ✅ | ⏳ not yet exercised in the browser | ⏳ | ⏳ | ⏳ | — |
+| Tired / break / help never raise the level | ✅ | ✅ | ✅ | ✅ | ⏳ | ⏳ | — |
+| Clinician lowest/highest levels | ✅ | ✅ | ⏳ editor not browser-tested | ⏳ | ⏳ | — | — |
+| One level_change per change; displayed = recorded = next level | ✅ | ✅ | ✅ | ✅ (all 41 modes) | — | — | — |
+| Next-session level respects participant requests | ✅ | — | ✅ | ✅ | ⏳ | — | — |
+| Eligible-trial numerator/denominator, exclusion reasons | ✅ | ✅ | ✅ | ✅ (all 41 modes) | ⏳ | — | ⏳ |
+| Insufficient data never increases | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| Per-trial chance correction (CHANCE_CORRECTION.md) | ✅ | ✅ | ✅ | ✅ Quick Look | ⏳ | — | ⏳ |
+| Task-specific instructions and demos; new-rule demos | ✅ | ✅ rules present | ✅ | ✅ Quick Look | ⏳ | ⏳ | — |
+| Mid-block easier request ends the block | ✅ | ✅ | ✅ | ✅ | — | ⏳ | — |
+| Comprehension status; practice-only interpretation | ✅ | ✅ | ✅ | ✅ | ⏳ | ⏳ | ⏳ |
+| Caregiver-assisted responses distinguishable | ✅ | ✅ | ✅ | ✅ | ⏳ | ⏳ | — |
+| Microphone denied/unavailable → self-check | ✅ | — | ✅ | ✅ | — | ⏳ | — |
+| Prospective-memory item ordering (found in 10.1) | ✅ | — | ✅ | ✅ | — | — | — |
+| Self-counted fluency excluded from difficulty (found in 10.1) | ✅ | ✅ | ✅ | ✅ | ⏳ | — | — |
+| v10.0 features (onboarding, accounts, home, 8 activities, clinician view, sync, migration, accessibility checks) | ✅ | partly | ✅ | partly | ⏳ | ⏳ | — |
+| Hindi text (941+ pairs) | ✅ | — | ✅ renders | — | ⏳ native review | ⏳ | — |
+| MoCA–CANTAB allocation | unchanged v9 | ✅ | ✅ | — | ⏳ | — | ⏳ Phase 2 |
+| Production deployment, v10 Apps Script on a new sheet | ⏳ | — | — | — | — | — | — |
 
-Tests found and fixed during this work: onboarding step 5 redirecting home; Daily Anchors check-in crash; help page schedule text; offline note; migrated v9 users skipping comfort settings; navigation blocked after an activity summary.
-
-## Deliverables
-| # | Deliverable | Status |
-|---|---|---|
-| 1 | Audit and implementation plan | ✅ `docs/PLAN.md` |
-| 2 | Development branch `version-10-redesign`, original preserved | 🟡 files ready; v9 kept in `legacy/v9/`. Uploading the branch needs the owner signed in to GitHub (see final report) |
-| 3 | Modular architecture, versioned data, v9 migration, dev mode, mock backend | ✅ |
-| 4 | Patient UX and accessibility | ✅ automated checks; 🟡 manual screen-reader test and axe audit still to do |
-| 5 | 7-step onboarding, #welcome bug fix, shared-device switching | ✅ |
-| 6 | Single-action home, one schedule | ✅ |
-| 7 | Universal 8-step activity structure | ✅ |
-| 8 | Three tiers and adaptive engine | ✅ |
-| 9 | Games 1–8 per-game requirements | ✅ (see below) |
-| 10 | Feedback wording, fatigue management, time ledger | ✅ |
-| 11 | Research-grade event model, data dictionary, export | ✅ |
-| 12 | English/Hindi review file | 🟡 `docs/translations.csv`, 941 pairs, all need native review |
-| 13 | Automated tests at 320/360/390/430/tablet/desktop | ✅ |
-| 14 | Screenshots of every activity | ✅ delivered separately (not committed: large binary files) |
-| 15 | Documentation: README, CHANGELOG, ACCESSIBILITY, VALIDATION_ASSUMPTIONS, CLINICIAN_REVIEW, DEPLOYMENT, DATA_DICTIONARY, backend Code.gs | ✅ |
-
-## Per-game items
-- **Quick Look:** levels 1–6, supported 2–3 s, rAF timing with interruptions flagged, separate central/peripheral/combined accuracy, missing threshold with reason ✅
-- **Remember It:** names & jobs, places, shopping, face–name, story, message, prospective, spaced retrieval 15 s→5 min; learning sequence; non-arithmetic fillers; independent / cued / recognition recorded separately ✅
-- **Sequence Keeper:** start at 1–2, demos, replay and undo recorded, heard mode, 1-back before 2-back with hits/misses/false alarms, no adult norms, "span not established", Remember and Follow ✅
-- **Switch and Focus:** visible rule, paused rule change with guided example, picture alternatives, colour check + arrow alternative, Kitchen Sorting, switch cost only with enough trials, clinician-only ✅
-- **Shape Space:** identical → turned → missing part; rotation animation; partial credit; uniqueness verified on 2,000 generated puzzles ✅
-- **Word Finder:** null fixed, helper answer hidden, verified/unverified/unique/repeat, Hindi starting-sound task, graded cues, mic test and confirmation, no audio stored, no emoji ✅
-- **Daily Anchors:** individual goals, 6 outcomes, helper confirmation, self vs verified, completed ÷ planned, no penalty, lessons ✅
-- **Everyday Tasks:** fictional tablets + exact banner + chart consultations; Hisaab sub-types, calculator, explanations; calendar unaided vs assisted; 8 Stay Safe scenarios with fictional contacts ✅
-
-## Not done in Phase 1
-- ⏳ Production deployment (needs approval).
-- ⏳ Deploying the v10 Apps Script (new sheet) — written, not deployed.
-- ⏳ Clinician CANTAB PDF import (parser preserved in `src/clinic/legacy-plan-engine.js`).
-- ⏳ Native Hindi review, clinical review items, real-user and screen-reader testing.
-- ⏳ Notifications to registered numbers (deferred pending approvals, as agreed earlier).
+Test results for this version: see `docs/test-results/v10.1/`.

@@ -68,3 +68,19 @@ All records are pseudonymous: a random participant id (`p…`), the clinic code 
 - **Word Finder:** `fluency:{method, promptId, verifiedUnique, helperConfirmedUnique, unverified, repeats, totalResponses, recognitionFailures}` (counts only; no words); naming `retrievalLevel`.
 - **Daily Anchors:** `outcome` (6 levels), `source` (`self_report`/`caregiver`).
 - **Everyday Tasks:** medbox `credit`, `chartLooks`; hisaab `subtype`, `calculator`; calendar `calendarUsed`; Stay Safe `stimulusId` = scenario type.
+
+## Added in 10.1
+
+| Event / field | Meaning |
+|---|---|
+| `difficulty_transition` | one per decision point: `context` (`between_blocks`, `mid_block_request`, `comprehension_simplified`), `from`, `recommended` (algorithm), `participantFeedback`, `participantChoice`, `request`, `final`, `changed`, `reason`, `comprehension`, and `fromIndex/recommendedIndex/finalIndex` |
+| `level_change` | written only when the level actually changes; `from`, `recommended`, `participantFeedback`, `to`, `reason` |
+| `next_start_level` | after the last block: the level the next session starts at (never higher if the participant asked for easier, rest or a break) |
+| `comprehension_status` | `demonstrated` · `uncertain` · `guided` · `caregiver_assisted` · `unconfirmed` · `not_applicable` |
+| trial `comprehension`, `guidedScoring` | the session's comprehension status and whether on-screen hints were on, on every trial |
+| trial `displayedLevel` | the level shown on screen when the trial was recorded (must equal `level`) |
+| trial `chance`, `excluded`, `exclusionReason` | guessing probability for that trial; exclusion from automatic difficulty decisions and why |
+| `block_end` | now `eligibleTrials`, `correct`, `accuracy`, `meanChance`, `adjustedAccuracy`, `excluded:[{trial, reason}]`, `endedEarly`, `totalTrials` |
+| `session_summary.derived.comprehensionStatus`, `.interpretation` | `independent_scored_practice` or `practice_only` |
+
+Exclusion reasons: `interrupted_presentation`, `recognition_failed`, `caregiver_assisted`, `no_outcome`. Omissions (no answer within the allowance) are **not** excluded; they count as not correct.

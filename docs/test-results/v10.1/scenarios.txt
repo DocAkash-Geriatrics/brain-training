@@ -1,0 +1,22 @@
+PASS registration: unknown code shows a clear message 
+PASS registration: switched-off code is refused 
+PASS registration: offline gives a connection message 
+PASS registration: valid code → home; Back and Refresh never return to registration (v9 #welcome bug) profiles on device: 1
+PASS returning participant: reload goes straight to home with their name and schedule 
+PASS schedule is the same on home, help and progress 
+PASS shared device: add a second person, switch back, records separate 
+PASS language: switching to Hindi changes the interface 
+PASS Hindi onboarding end to end 
+PASS pause and resume during an activity; Home saves a resume point 
+PASS stop part-way → "Continue where I stopped" on home 
+PASS background: hiding the page pauses the activity and logs background time backgroundMs 1204
+PASS offline: progress is kept and sent when back online outbox 11 → 0
+PASS sync failure: server error keeps events queued, nothing lost queued 8
+PASS refresh in the middle of an activity returns safely to home after reload: #/play/m5/match
+PASS speech recognition unavailable: falls back to self-check 
+PASS speech recognition denied (both SpeechRecognition APIs): explanation, can continue, self-check, not a cognitive error denied via SpeechRecognition and webkitSpeechRecognition; method self-check; no error trial
+PASS caregiver (helper) mode: answer hidden until the helper reveals it 
+PASS keyboard only: onboarding and a first activity screen onboarding, home and an activity reached by keyboard alone
+PASS widths 320/360/390/430/768/1280 and largest text: no sideways scrolling, targets ≥ 56 px 6 widths × 2 text sizes × 4 screens
+PASS clinician view: wrong key refused; code created with MoCA results; device receives weights only weights m2=4, scores and label not on device
+PASS v9 data is imported once; consent is asked again 

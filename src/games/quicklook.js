@@ -11,15 +11,19 @@ import { Aborted } from '../core/clock.js';
 export const TIMES = { supportedMs: 3000, distractorMs: 2500, adaptiveStart: { gentle: 2000, standard: 1400, tricky: 1000 }, floor: { gentle: 250, standard: 120, tricky: 80 }, ceiling: 3000, responseTimeoutMs: 60000 };
 const PAIRS = [['apple', 'mango', ['Apple', 'सेब'], ['Mango', 'आम']], ['cup', 'glass', ['Cup', 'कप'], ['Glass', 'गिलास']], ['car', 'bus', ['Car', 'कार'], ['Bus', 'बस']], ['sun', 'moon', ['Sun', 'सूरज'], ['Moon', 'चाँद']], ['key', 'watch', ['Key', 'चाबी'], ['Watch', 'घड़ी']]];
 const STEPS = [
-  { id: 'L1-centre', tier: 'supported', task: 'centre', ms: null },
-  { id: 'L2-star', tier: 'supported', task: 'star', ms: null },
-  { id: 'L3-both', tier: 'supported', task: 'both', ms: TIMES.supportedMs },
-  { id: 'L4-distract', tier: 'standard', task: 'both', ms: TIMES.distractorMs, distract: 'simple' },
-  { id: 'L5-adaptive', tier: 'standard', task: 'both', adaptive: true, distract: 'simple' },
-  { id: 'L6-similar', tier: 'advanced', task: 'both', adaptive: true, distract: 'similar' }
+  { id: 'L1-centre', tier: 'supported', task: 'centre', rule: 'centre', ms: null },
+  { id: 'L2-star', tier: 'supported', task: 'star', rule: 'star', ms: null },
+  { id: 'L3-both', tier: 'supported', task: 'both', rule: 'both', ms: TIMES.supportedMs },
+  { id: 'L4-distract', tier: 'standard', task: 'both', rule: 'distract', ms: TIMES.distractorMs, distract: 'simple' },
+  { id: 'L5-adaptive', tier: 'standard', task: 'both', rule: 'adaptive', adaptive: true, distract: 'simple' },
+  { id: 'L6-similar', tier: 'advanced', task: 'both', rule: 'similar', adaptive: true, distract: 'similar' }
 ];
+/* guessing probability from the response options actually offered: a 2-picture choice, an 8-position choice,
+   or both (independent guesses, so the product). Used per trial; never one constant for every level. */
+export const CENTRE_OPTIONS = 2, POSITIONS = 8;
+export const taskChance = step => (step.task !== 'star' ? 1 / CENTRE_OPTIONS : 1) * (step.task !== 'centre' ? 1 / POSITIONS : 1);
 function modeOf(id, name, steps) {
-  return { id, name, steps, blockSize: 10, blocks: 3, chance: 0.0625, minTrials: 8, guidedTrials: 2, check: { n: 3, pass: 2 }, algorithmVersion: 'quicklook-2.0' };
+  return { id, name, steps, blockSize: 10, blocks: 3, chance: null, minTrials: 8, guidedTrials: 2, check: { n: 3, pass: 2 }, algorithmVersion: 'quicklook-2.0' };
 }
 const game = {
   id: 'm1', name: ['Quick Look', 'झलक पहचानें'], domain: ['Processing speed and attention', 'सोचने की तेज़ी और ध्यान'], minutes: 6,
@@ -30,22 +34,35 @@ const game = {
     modeOf('tricky', ['Tricky', 'कठिन'], STEPS.slice(2))
   ],
   intro(mode, step) {
-    const lines = [T('A picture will appear in the middle, and a star at the edge.', 'बीच में एक चित्र और किनारे पर एक तारा दिखेगा।'),
-      T('Then say which picture was in the middle, and tap where the star was.', 'फिर बताइए बीच में कौन-सा चित्र था, और जहाँ तारा था वहाँ छुएँ।'),
-      T('There is no rush. Speed changes only slowly, and only after several answers.', 'कोई जल्दी नहीं है। गति कई जवाबों के बाद ही, धीरे-धीरे बदलती है।')];
+    const st = step || mode.steps[0];
+    const L1 = { centre: [T('A picture will appear in the middle of the screen.', 'स्क्रीन के बीच में एक चित्र दिखेगा।'), T('Then choose which picture it was. There is no time limit.', 'फिर चुनिए कि वह कौन-सा चित्र था। कोई समय-सीमा नहीं है।')],
+      star: [T('A star will appear somewhere around the edge. Nothing appears in the middle.', 'किनारे पर कहीं एक तारा दिखेगा। बीच में कुछ नहीं होगा।'), T('Then tap the place where the star was. There is no time limit.', 'फिर उस जगह को छुएँ जहाँ तारा था। कोई समय-सीमा नहीं है।')],
+      both: [T('A picture appears in the middle and a star at the edge, together, for 3 seconds.', 'बीच में एक चित्र और किनारे पर एक तारा साथ-साथ 3 सेकंड के लिए दिखेंगे।'), T('Then choose the middle picture, and tap where the star was.', 'फिर बीच का चित्र चुनिए, और जहाँ तारा था वहाँ छुएँ।')],
+      distract: [T('As before: a picture in the middle and a star at the edge.', 'पहले जैसा: बीच में चित्र और किनारे पर तारा।'), T('Now there are also triangles at the edge. Ignore them — only the star matters.', 'अब किनारे पर त्रिकोण भी होंगे। उन्हें अनदेखा करें — सिर्फ़ तारा मायने रखता है।')],
+      adaptive: [T('As before, with triangles to ignore.', 'पहले जैसा, त्रिकोणों को अनदेखा करते हुए।'), T('Now the display time changes slowly: a little shorter after good answers, longer after misses.', 'अब दिखने का समय धीरे-धीरे बदलेगा: सही जवाबों के बाद थोड़ा कम, चूकने पर ज़्यादा।')],
+      similar: [T('As before, but the shapes at the edge now look like stars (outlined).', 'पहले जैसा, पर किनारे की आकृतियाँ अब तारे जैसी (खोखली) दिखेंगी।'), T('Find the filled star ★ and ignore the outlined ones ✩.', 'भरा हुआ तारा ★ ढूँढिए और खोखले ✩ को अनदेखा कीजिए।')] }[st.rule || 'both'];
+    const lines = [...L1, T('There is no rush. Difficulty changes only slowly, and only after several answers.', 'कोई जल्दी नहीं है। कठिनाई कई जवाबों के बाद ही, धीरे-धीरे बदलती है।')];
     return { lines, say: lines.join(' ') };
   },
-  async demo(ctx) {
-    const pair = PAIRS[0], st = ring(ctx);
+  async demo(ctx, mode, step) {
+    const st0 = step || mode.steps[0], rule = st0.rule || 'both', pair = PAIRS[0], st = ring(ctx);
+    const doCentre = st0.task !== 'star', doStar = st0.task !== 'centre';
     ctx.status(T('Example — just watch', 'उदाहरण — बस देखें'));
-    st.center.innerHTML = art(pair[0], { size: 88 }); st.slots[2].appendChild(star());
-    const say = ctx.say(T('Here the picture in the middle is an apple. The star is on the right.', 'यहाँ बीच में सेब है। तारा दाईं ओर है।'));
-    await ctx.wait(3500); await say;
-    st.center.textContent = '+'; st.slots[2].textContent = '';
-    ctx.stage.appendChild(h('p', { class: 'big center', text: T('Now we answer: "Apple", then tap the right side.', 'अब जवाब: "सेब", फिर दाईं ओर छुएँ।') }));
-    st.slots[2].classList.add('demo-target'); st.slots[2].appendChild(h('span', { class: 'mk', text: '✓' }));
-    await ctx.say(T('First we choose apple. Then we tap the right side where the star was.', 'पहले सेब चुनते हैं। फिर दाईं ओर छूते हैं जहाँ तारा था।'));
-    await ctx.wait(1500);
+    if (doCentre) st.center.innerHTML = art(pair[0], { size: 88 });
+    if (doStar) st.slots[2].appendChild(star());
+    if (st0.distract) [0, 4, 6].forEach(i => st.slots[i].appendChild(distractor(st0.distract)));
+    const what = { centre: T('Here the picture in the middle is an apple.', 'यहाँ बीच में सेब है।'), star: T('Here the star is on the right.', 'यहाँ तारा दाईं ओर है।'),
+      both: T('The middle picture is an apple, and the star is on the right.', 'बीच में सेब है, और तारा दाईं ओर है।'),
+      distract: T('The middle picture is an apple. The star is on the right; the triangles do not matter.', 'बीच में सेब है। तारा दाईं ओर है; त्रिकोणों से कोई मतलब नहीं।'),
+      adaptive: T('Same task. The time on screen will adjust slowly to suit you.', 'वही काम। स्क्रीन पर समय धीरे-धीरे आपके अनुसार बदलेगा।'),
+      similar: T('The filled star is on the right. The outlined shapes are only look-alikes.', 'भरा तारा दाईं ओर है। खोखली आकृतियाँ सिर्फ़ मिलती-जुलती हैं।') }[rule];
+    const say = ctx.say(what); await ctx.wait(3500); await say;
+    st.center.textContent = '+'; st.slots.forEach(s => { s.textContent = ''; });
+    const answer = doCentre && doStar ? T('Now we answer: "Apple", then tap the right side.', 'अब जवाब: "सेब", फिर दाईं ओर छुएँ।') : doCentre ? T('Now we answer: "Apple".', 'अब जवाब: "सेब"।') : T('Now we tap the right side.', 'अब दाईं ओर छूते हैं।');
+    ctx.stage.appendChild(h('p', { class: 'big center', text: answer }));
+    if (doStar) { st.slots[2].classList.add('demo-target'); st.slots[2].appendChild(h('span', { class: 'mk', text: '✓' })); }
+    if (doCentre && !doStar) st.center.innerHTML = '<span class="mk">✓</span>' + art(pair[0], { size: 56 });
+    await ctx.say(answer); await ctx.wait(1500);
   },
   async trial(ctx, mode, step, { phase, guided }) {
     const S = ctx.sess || (ctx.sess = { pair: ctx.rng.pick(PAIRS), dur: TIMES.adaptiveStart[mode.id] || 1400, streak: 0 });
@@ -90,17 +107,21 @@ const game = {
     }
     ctx.rec.trial(phase, {
       stimulusId: `${pair[ci]}@${pos}`, correctResponse: `${doCentre ? pair[ci] : '-'}|${doStar ? pos : '-'}`, responseCategory: missed ? 'omission' : correct ? 'correct' : 'error',
-      correct: missed ? null : correct, omission: missed, rtMs: rt || null,
+      correct: missed ? null : correct, omission: missed, rtMs: rt || null, chance: taskChance(step), excluded: !!(timing && timing.interrupted), exclusionReason: timing && timing.interrupted ? 'interrupted_presentation' : null,
       presentation: { intendedMs: ms, actualMs: timing ? timing.actualMs : null, interrupted: timing ? timing.interrupted : false, untimed: ms == null },
       task: step.task, centralCorrect: centralOK, peripheralCorrect: starOK, adaptive, intendedMs: ms, responded: !missed, timing
     });
     await ctx.wait(correct ? 900 : 1800);
-    return { correct: missed ? null : correct, unusable: !!(timing && timing.interrupted) };
+    /* guessing probability from the actual response options: 2 pictures, 8 positions, both = product (independent guesses) */
+    const chance = taskChance(step);
+    const interrupted = !!(timing && timing.interrupted);
+    return { correct: missed ? false : correct, omission: missed, chance, unusable: interrupted, excludeReason: interrupted ? 'interrupted_presentation' : null };
   },
   summarize(trials, mode) {
     const n = trials.length;
-    const cen = trials.filter(t => t.centralCorrect != null), per = trials.filter(t => t.peripheralCorrect != null);
-    const both = trials.filter(t => t.task === 'both' && !t.omission);
+    const valid = trials.filter(t => !t.excluded);                 // interrupted displays are kept in the record but excluded here
+    const cen = valid.filter(t => t.centralCorrect != null), per = valid.filter(t => t.peripheralCorrect != null);
+    const both = valid.filter(t => t.task === 'both' && !t.omission);
     const rate = (a, f) => (a.length ? sc.ok(+(a.filter(f).length / a.length).toFixed(3), { n: a.length }) : sc.notApplicable('not presented at this level'));
     const thr = sc.staircaseThreshold(trials.map(t => ({ adaptive: t.adaptive, responded: t.responded, correct: t.correct, intendedMs: t.intendedMs, timing: t.timing })), { minMs: TIMES.floor[mode.id] || 120, maxMs: TIMES.ceiling });
     const rts = trials.filter(t => t.rtMs && !t.omission).map(t => t.rtMs);

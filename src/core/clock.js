@@ -77,7 +77,8 @@ export function presentFor(showFn, hideFn, ms) {
             requestAnimationFrame(t2 => {
               document.removeEventListener('visibilitychange', onVis);
               const actual = (t2 - shownAt) * speed;
-              const interrupted = hiddenDuring || Math.abs(actual - ms) > Math.max(34, ms * 0.15);
+              const realGap = Math.abs((t2 - shownAt) - want);   // compared in real elapsed time (test speed-up does not distort it)
+              const interrupted = hiddenDuring || realGap > Math.max(34, want * 0.15);
               res({ intendedMs: ms, actualMs: Math.round(actual), frames, interrupted, hidden: hiddenDuring });
             });
           } else requestAnimationFrame(loop);

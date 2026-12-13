@@ -119,7 +119,7 @@ async function learningCycle(ctx, modeId, step) {
   ctx.clearStage(); ctx.stage.appendChild(h('p', { class: 'big', text: T('What do you remember from before?', 'पहले वाली बातें आपको क्या याद हैं?') })); await ctx.next(T('Start', 'शुरू करें'));
   for (const it of items) results.push(Object.assign({ when: 'delayed' }, await ladder(ctx, it, { method, phase: 'scored', allowCues: true, label: 'delayed' })));
   /* return per-item results to the difficulty engine: independent delayed recall drives level changes */
-  return results.filter(r => r.when === 'delayed').map(r => ({ correct: r.level === 'independent', unusable: r.independentStatus === 'recognition_failed' }));
+  return results.filter(r => r.when === 'delayed').map(r => ({ correct: r.level === 'independent', chance: 0, unusable: r.independentStatus === 'recognition_failed', excludeReason: r.independentStatus === 'recognition_failed' ? 'recognition_failed' : null, caregiver: r.source === 'caregiver' || undefined }));
 }
 
 /* ---------------- spaced retrieval (one block) ---------------- */
@@ -152,7 +152,7 @@ async function prospective(ctx, step) {
   ctx.say(T('Whenever you see {t}, tap I remember.', 'जब भी {t} दिखे, मुझे याद है बटन छुएँ।', { t: tnames }));
   await ctx.next(T('Start', 'शुरू करें'));
   let current = null, hits = 0, misses = 0, fa = 0, targetShown = 0, pressed = false;
-  const onItem = pic => { if (current && targets.includes(current) && !pressed) misses++; current = pic; pressed = false; if (targets.includes(pic)) targetShown++; };
+  const onItem = pic => { if (current && targets.includes(current) && !pressed) misses++; current = pic; pressed = false; if (pic && targets.includes(pic)) targetShown++; };
   const extra = () => {
     const b = h('button', { type: 'button', class: 'btn remember', text: T('I remember!', 'मुझे याद है!'), 'data-tc': ctx.test && targets.includes(current) ? '1' : null,
       onClick: () => { if (pressed) return; pressed = true; if (targets.includes(current)) { hits++; ctx.feedback('good', T('Yes — well remembered.', 'हाँ — याद रहा।')); } else { fa++; ctx.feedback('', T('Not this time — keep watching.', 'इस बार नहीं — देखते रहिए।')); } b.disabled = true; } });
@@ -160,7 +160,7 @@ async function prospective(ctx, step) {
   };
   /* make sure targets appear: patch the picture stream so a target comes about every 4th item */
   const origPick = ctx.rng.sample; let count = 0;
-  ctx.rng.sample = (arr, n) => { const s = origPick(arr, n); count++; if (count % 4 === 0) { const t = targets[(count / 4) % targets.length | 0] || targets[0]; s[0] = t; } return s; };
+  ctx.rng.sample = (arr, n) => { const s = origPick(arr, n); count++; if (count % 4 === 0) { const t = targets[(count / 4) % targets.length | 0] || targets[0]; const j = s.indexOf(t); if (j > 0) s[j] = s[0]; s[0] = t; } return s; };
   try { await filler(ctx, step.seconds, { onItem, extraButton: extra }); } finally { ctx.rng.sample = origPick; }
   if (current && targets.includes(current) && !pressed) misses++;
   const res = { hits, misses, falseAlarms: fa, targetsShown: targetShown };

@@ -29,14 +29,14 @@ export class SessionRecorder {
     const a = settings.current();
     record(base('session_start', this.common({ accessibility: { textScale: a.textScale, voice: a.voice, slowSpeech: a.slowSpeech, largeTargets: a.largeTargets, helper: a.helper, pictureSize: a.pictureSize } })));
   }
-  common(extra) { return Object.assign({ sid: this.sid, game: this.game, mode: this.mode, algorithmVersion: this.algo, level: this.level, tier: this.tier }, extra || {}); }
+  common(extra) { return Object.assign({ sid: this.sid, game: this.game, mode: this.mode, algorithmVersion: this.algo, level: this.level, tier: this.tier, comprehension: this.comprehension || null, guidedScoring: !!this.guidedScoring }, extra || {}); }
   setLevel(level, tier) { this.level = level; this.tier = tier; }
   /* phase: 'demo' | 'guided' | 'comprehension' | 'scored' */
   trial(phase, data) {
     const ev = base('trial', this.common(Object.assign({
       phase, trial: phase === 'scored' ? ++this.trialNo : null, scored: phase === 'scored',
       stimulusId: null, presentation: null, correctResponse: null, responseCategory: null, correct: null,
-      rtMs: null, omission: false, repetition: false, hints: 0, replays: 0, caregiverAssist: settings.current().helper
+      rtMs: null, omission: false, repetition: false, hints: 0, replays: 0, caregiverAssist: settings.current().helper, displayedLevel: this.displayProbe ? this.displayProbe() : null
     }, data)));
     if (phase === 'scored') this.trials.push(ev);
     record(ev); return ev;

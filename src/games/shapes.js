@@ -72,14 +72,15 @@ const game = {
     { id: 'rotate', name: ['Turn it round', 'घुमाकर देखिए'], kind: 'rotate', steps: [{ id: 'watch-turn', tier: 'supported', animate: true, opts: 2, n: 4 }, { id: 'two-choices', tier: 'standard', animate: false, opts: 2, n: 4 }, { id: 'three-choices', tier: 'standard', animate: false, opts: 3, n: 5 }, { id: 'four-choices', tier: 'advanced', animate: false, opts: 4, n: 5 }], blocks: 2, blockSize: 8, chance: 1 / 3, minTrials: 6, guidedTrials: 2, check: { n: 3, pass: 2 }, algorithmVersion: 'rotate-2.0' },
     { id: 'odd', name: ['Odd one out (mirror)', 'अलग कौन? (दर्पण)'], kind: 'odd', steps: [{ id: 'three-shapes', tier: 'standard', count: 3, n: 4 }, { id: 'four-shapes', tier: 'advanced', count: 4, n: 5 }], blocks: 2, blockSize: 8, chance: 1 / 3, minTrials: 6, guidedTrials: 2, check: { n: 3, pass: 2 }, algorithmVersion: 'odd-2.0' }
   ],
-  intro(mode) {
-    const m = { match: [T('Find the picture that matches.', 'मिलता हुआ चित्र ढूँढिए।'), T('Later, the picture may be turned round, or a piece may be missing.', 'बाद में चित्र घूमा हुआ हो सकता है, या उसका एक टुकड़ा ग़ायब हो सकता है।')],
+  intro(mode, step) {
+    const tk = step && step.task;
+    const m = { match: tk === 'missing' ? [T('A picture has a piece missing.', 'एक चित्र का एक टुकड़ा ग़ायब है।'), T('Choose the piece that fills the gap.', 'वह टुकड़ा चुनिए जो ख़ाली जगह भरे।')] : tk === 'turned' ? [T('Find the same picture. The choices are turned round.', 'वही चित्र ढूँढिए। विकल्प घूमे हुए हैं।')] : [T('Find the picture that matches.', 'मिलता हुआ चित्र ढूँढिए।')],
       pattern: [T('Some squares will light up for a few seconds.', 'कुछ खाने कुछ सेकंड के लिए चमकेंगे।'), T('Then tap the same squares. Tap a square again to un-select it. Press Done when finished.', 'फिर वही खाने छुएँ। दोबारा छूने से हट जाएगा। पूरा हो तो "हो गया" दबाएँ।')],
       rotate: [T('You will see a shape. Find the same shape turned round.', 'आप एक आकार देखेंगे। वही आकार घूमा हुआ ढूँढिए।'), T('A flipped (mirror) shape is NOT the same — like a left and a right shoe.', 'उल्टा (दर्पण वाला) आकार वैसा नहीं होता — जैसे बायाँ और दायाँ जूता।')],
       odd: [T('Most shapes are the same shape turned round. One is flipped like in a mirror.', 'ज़्यादातर आकार एक ही आकार के घूमे हुए रूप हैं। एक दर्पण की तरह उल्टा है।'), T('Find the flipped one.', 'उल्टा वाला ढूँढिए।')] }[mode.kind];
     return { lines: m, say: m.join(' ') };
   },
-  async demo(ctx, mode) {
+  async demo(ctx, mode, step) {
     if (mode.kind === 'rotate' || mode.kind === 'odd') {
       const s = [[0, 0], [1, 0], [1, 1], [2, 1], [1, 2]];
       const row = h('div', { class: 'demorow' }, [h('div', { html: shapeSvg(s, { size: 96 }) }), h('div', { class: 'spin', html: shapeSvg(s, { size: 96 }) }), h('div', { html: shapeSvg(mirror(s), { size: 96, colour: '#C9763C' }) })]);
@@ -88,9 +89,16 @@ const game = {
       row.appendChild(h('p', { class: 'big center', text: T('Turned = same ✓   Flipped = different ○', 'घूमा = वही ✓   उल्टा = अलग ○') })); await ctx.wait(2500); return;
     }
     if (mode.kind === 'pattern') { const g = gridEl(ctx, 3); [1, 5].forEach(i => g.cells[i].classList.add('lit')); await ctx.say(T('Remember these two squares. Then tap the same two, and press Done.', 'ये दो खाने याद रखिए। फिर वही दो छूकर "हो गया" दबाइए।')); await ctx.wait(2000); return; }
+    const task = (step && step.task) || 'identical';
+    if (task === 'missing') {
+      ctx.stage.appendChild(h('div', { class: 'cuepic', html: art('kettle', { size: 112 }).replace('</svg>', '<rect x="32" y="32" width="32" height="32" fill="#E9E4D8" stroke="#2B3A40" stroke-dasharray="3 3"/></svg>') }));
+      ctx.stage.appendChild(h('div', { class: 'choices row' }, [3, 0].map(q => h('div', { class: 'btn choice pic' + (q === 3 ? ' is-right' : ''), html: (q === 3 ? '<span class="mk">✓</span>' : '') + quad('kettle', q) }))));
+      await ctx.say(T('A piece of the kettle is missing. The ticked piece fills the gap.', 'केतली का एक टुकड़ा ग़ायब है। निशान वाला टुकड़ा ख़ाली जगह भरता है।')); await ctx.wait(1500); return;
+    }
+    const turned = task === 'turned';
     ctx.stage.appendChild(h('div', { class: 'cuepic', html: art('kettle', { size: 88 }) }));
-    ctx.stage.appendChild(h('div', { class: 'choices row' }, ['cup', 'kettle', 'bucket'].map(n => h('div', { class: 'btn choice pic' + (n === 'kettle' ? ' is-right' : ''), html: (n === 'kettle' ? '<span class="mk">✓</span>' : '') + art(n, { size: 56 }) }))));
-    await ctx.say(T('The kettle matches the kettle.', 'केतली, केतली से मिलती है।')); await ctx.wait(1500);
+    ctx.stage.appendChild(h('div', { class: 'choices row' }, ['cup', 'kettle', 'bucket'].map(n => h('div', { class: 'btn choice pic' + (n === 'kettle' ? ' is-right' : ''), html: (n === 'kettle' ? '<span class="mk">✓</span>' : '') + (turned ? turnPic(n, 90, 56) : art(n, { size: 56 })) }))));
+    await ctx.say(turned ? T('The pictures below are turned round. The turned kettle still matches the kettle.', 'नीचे के चित्र घूमे हुए हैं। घूमी हुई केतली फिर भी केतली से मिलती है।') : T('The kettle matches the kettle.', 'केतली, केतली से मिलती है।')); await ctx.wait(1500);
   },
   async trial(ctx, mode, step, { phase, guided }) {
     if (mode.kind === 'pattern') return patternTrial(ctx, mode, step, phase, guided);
@@ -124,9 +132,9 @@ const game = {
     const r = await ctx.choose(opts, { layout: 'grid' }); ctx.mark(r, opts);
     const why = mode.kind === 'rotate' ? T('The ticked shape is the same one turned round; the others are flipped.', 'सही निशान वाला वही आकार घूमा हुआ है; बाक़ी उल्टे हैं।') : mode.kind === 'odd' ? T('The ticked shape is the flipped one.', 'सही निशान वाला उल्टा आकार है।') : T('The right answer is ticked.', 'सही उत्तर पर निशान लगा है।');
     ctx.feedback(r.correct ? 'good' : 'bad', r.correct ? T('Yes, that is right.', 'हाँ, सही।') : why);
-    ctx.rec.trial(phase, { stimulusId: sid, task: step.task || mode.kind, options: opts.length, correct: r.correct, rtMs: r.rtMs, responseCategory: r.correct ? 'correct' : 'error' });
+    ctx.rec.trial(phase, { chance: 1 / opts.length, stimulusId: sid, task: step.task || mode.kind, options: opts.length, correct: r.correct, rtMs: r.rtMs, responseCategory: r.correct ? 'correct' : 'error' });
     await ctx.wait(r.correct ? 900 : 2200);
-    return { correct: r.correct };
+    return { correct: r.correct, chance: 1 / opts.length };
   },
   summarize(trials, mode) {
     const n = trials.length, right = trials.filter(t => t.correct).length, clin = { scoredTrials: sc.ok(n), exactCorrect: sc.ok(right) };

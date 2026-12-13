@@ -1,0 +1,134 @@
+[
+ {
+  "name": "registration: unknown code shows a clear message",
+  "ok": true,
+  "note": "",
+  "ms": 615
+ },
+ {
+  "name": "registration: switched-off code is refused",
+  "ok": true,
+  "note": "",
+  "ms": 535
+ },
+ {
+  "name": "registration: offline gives a connection message",
+  "ok": true,
+  "note": "",
+  "ms": 513
+ },
+ {
+  "name": "registration: valid code → home; Back and Refresh never return to registration (v9 #welcome bug)",
+  "ok": true,
+  "note": "profiles on device: 1",
+  "ms": 1798
+ },
+ {
+  "name": "returning participant: reload goes straight to home with their name and schedule",
+  "ok": true,
+  "note": "",
+  "ms": 216
+ },
+ {
+  "name": "schedule is the same on home, help and progress",
+  "ok": true,
+  "note": "",
+  "ms": 416
+ },
+ {
+  "name": "shared device: add a second person, switch back, records separate",
+  "ok": true,
+  "note": "",
+  "ms": 680
+ },
+ {
+  "name": "language: switching to Hindi changes the interface",
+  "ok": true,
+  "note": "",
+  "ms": 188
+ },
+ {
+  "name": "Hindi onboarding end to end",
+  "ok": true,
+  "note": "",
+  "ms": 839
+ },
+ {
+  "name": "pause and resume during an activity; Home saves a resume point",
+  "ok": true,
+  "note": "",
+  "ms": 923
+ },
+ {
+  "name": "stop part-way → \"Continue where I stopped\" on home",
+  "ok": true,
+  "note": "",
+  "ms": 279
+ },
+ {
+  "name": "background: hiding the page pauses the activity and logs background time",
+  "ok": true,
+  "note": "backgroundMs 1204",
+  "ms": 1396
+ },
+ {
+  "name": "offline: progress is kept and sent when back online",
+  "ok": true,
+  "note": "outbox 11 → 0",
+  "ms": 3884
+ },
+ {
+  "name": "sync failure: server error keeps events queued, nothing lost",
+  "ok": true,
+  "note": "queued 8",
+  "ms": 1696
+ },
+ {
+  "name": "refresh in the middle of an activity returns safely to home",
+  "ok": true,
+  "note": "after reload: #/play/m5/match",
+  "ms": 1297
+ },
+ {
+  "name": "speech recognition unavailable: falls back to self-check",
+  "ok": true,
+  "note": "",
+  "ms": 64613
+ },
+ {
+  "name": "speech recognition denied (both SpeechRecognition APIs): explanation, can continue, self-check, not a cognitive error",
+  "ok": true,
+  "note": "denied via SpeechRecognition and webkitSpeechRecognition; method self-check; no error trial",
+  "ms": 1839
+ },
+ {
+  "name": "caregiver (helper) mode: answer hidden until the helper reveals it",
+  "ok": true,
+  "note": "",
+  "ms": 1771
+ },
+ {
+  "name": "keyboard only: onboarding and a first activity screen",
+  "ok": true,
+  "note": "onboarding, home and an activity reached by keyboard alone",
+  "ms": 1393
+ },
+ {
+  "name": "widths 320/360/390/430/768/1280 and largest text: no sideways scrolling, targets ≥ 56 px",
+  "ok": true,
+  "note": "6 widths × 2 text sizes × 4 screens",
+  "ms": 40241
+ },
+ {
+  "name": "clinician view: wrong key refused; code created with MoCA results; device receives weights only",
+  "ok": true,
+  "note": "weights m2=4, scores and label not on device",
+  "ms": 2033
+ },
+ {
+  "name": "v9 data is imported once; consent is asked again",
+  "ok": true,
+  "note": "",
+  "ms": 685
+ }
+]

@@ -29,23 +29,23 @@ function cardSvg(c, s) {
 }
 /* steps: one dimension at a time — single rule → switch with a pause and guided example → announced switches → frequent switches */
 const SWITCH_STEPS = [
-  { id: 'single-rule', tier: 'supported', switchEvery: 0, pauseOnSwitch: true },
-  { id: 'switch-paused', tier: 'supported', switchEvery: 6, pauseOnSwitch: true },
-  { id: 'switch-announced', tier: 'standard', switchEvery: 5, pauseOnSwitch: false },
-  { id: 'switch-frequent', tier: 'advanced', switchEvery: 3, pauseOnSwitch: false }
+  { id: 'single-rule', tier: 'supported', rule: 'single', switchEvery: 0, pauseOnSwitch: true },
+  { id: 'switch-paused', tier: 'supported', rule: 'switch', switchEvery: 6, pauseOnSwitch: true },
+  { id: 'switch-announced', tier: 'standard', rule: 'switch', switchEvery: 5, pauseOnSwitch: false },
+  { id: 'switch-frequent', tier: 'advanced', rule: 'switch', switchEvery: 3, pauseOnSwitch: false }
 ];
 const switchMode = (id, name, set, extra) => Object.assign({ id, name, set, kind: 'switch', steps: SWITCH_STEPS, blocks: 2, blockSize: 12, chance: 0.5, minTrials: 8, guidedTrials: 2, check: { n: 3, pass: 2 }, algorithmVersion: 'switch-2.0' }, extra || {});
 
 /* colour clash and arrows (interference) */
 const STROOP_COLS = [['#C8303F', ['RED', 'लाल']], ['#2F6FB0', ['BLUE', 'नीला']], ['#2E8B47', ['GREEN', 'हरा']], ['#C9A000', ['YELLOW', 'पीला']]];
-const INTERF_STEPS = [{ id: 'no-conflict', tier: 'supported', conflict: 0 }, { id: 'some-conflict', tier: 'standard', conflict: 0.33 }, { id: 'half-conflict', tier: 'standard', conflict: 0.5 }, { id: 'mostly-conflict', tier: 'advanced', conflict: 0.7 }];
+const INTERF_STEPS = [{ id: 'no-conflict', tier: 'supported', rule: 'no-conflict', conflict: 0 }, { id: 'some-conflict', rule: 'conflict', tier: 'standard', conflict: 0.33 }, { id: 'half-conflict', rule: 'conflict', tier: 'standard', conflict: 0.5 }, { id: 'mostly-conflict', rule: 'conflict', tier: 'advanced', conflict: 0.7 }];
 
 const game = {
   id: 'm4', name: ['Switch and Focus', 'बदलें और ध्यान दें'], domain: ['Flexibility and self-control', 'लचीलापन और संयम'], minutes: 6,
   art: () => cardSvg('blue', 'circle') + cardSvg('orange', 'square'),
   modes: [
     switchMode('cards', ['Card sort', 'कार्ड छाँटें'], 'cards'),
-    switchMode('cardshard', ['Card sort — find the rule', 'कार्ड छाँटें — नियम ढूँढें'], 'cards', { hidden: true, steps: [{ id: 'find-rule', tier: 'standard', switchAfterCorrect: 6 }, { id: 'find-rule-faster', tier: 'advanced', switchAfterCorrect: 4 }], check: { n: 3, pass: 2 } }),
+    switchMode('cardshard', ['Card sort — find the rule', 'कार्ड छाँटें — नियम ढूँढें'], 'cards', { hidden: true, steps: [{ id: 'find-rule', tier: 'standard', rule: 'hidden', switchAfterCorrect: 6 }, { id: 'find-rule-faster', tier: 'advanced', rule: 'hidden', switchAfterCorrect: 4 }], check: { n: 3, pass: 2 } }),
     switchMode('pictures', ['Fruit or vegetable, big or small', 'फल या सब्ज़ी, बड़ा या छोटा'], 'pictures'),
     switchMode('household', ['Animal or thing, inside or outside', 'जानवर या चीज़, अंदर या बाहर'], 'household'),
     switchMode('kitchen', ['Kitchen sorting', 'रसोई की छँटाई'], 'kitchen'),
@@ -53,16 +53,20 @@ const game = {
     { id: 'colour', name: ['Colour clash', 'रंगों की उलझन'], kind: 'stroop', steps: INTERF_STEPS, blocks: 2, blockSize: 12, chance: 0.25, minTrials: 8, guidedTrials: 2, check: { n: 3, pass: 2 }, algorithmVersion: 'stroop-2.0', colourCheck: true },
     { id: 'arrows', name: ['Arrow clash (no colours)', 'तीरों की उलझन (बिना रंग)'], kind: 'arrows', steps: INTERF_STEPS, blocks: 2, blockSize: 12, chance: 0.5, minTrials: 8, guidedTrials: 2, check: { n: 3, pass: 2 }, algorithmVersion: 'arrows-1.0' }
   ],
-  intro(mode) {
+  intro(mode, step) {
+    step = step || mode.steps[0];
     let lines;
-    if (mode.kind === 'stroop') lines = [T('A colour word will appear, written in a colour.', 'एक रंग का नाम किसी रंग में लिखा दिखेगा।'), T('Tap the colour of the INK, not the word.', 'शब्द नहीं, स्याही का रंग छुएँ।'), T('First we check that the colours are easy for you to tell apart.', 'पहले हम जाँचेंगे कि रंग आपको आसानी से अलग दिखते हैं।')];
+    if (mode.kind === 'stroop' && step.rule === 'no-conflict') lines = [T('A coloured patch will appear.', 'एक रंगीन टुकड़ा दिखेगा।'), T('Tap the button for its colour.', 'उसके रंग वाला बटन छुएँ।'), T('First we check that the colours are easy for you to tell apart.', 'पहले हम जाँचेंगे कि रंग आपको आसानी से अलग दिखते हैं।')];
+    else if (mode.kind === 'stroop') lines = [T('A colour word will appear, written in a colour.', 'एक रंग का नाम किसी रंग में लिखा दिखेगा।'), T('Tap the colour of the INK, not the word.', 'शब्द नहीं, स्याही का रंग छुएँ।'), T('First we check that the colours are easy for you to tell apart.', 'पहले हम जाँचेंगे कि रंग आपको आसानी से अलग दिखते हैं।')];
     else if (mode.kind === 'arrows') lines = [T('An arrow will appear on the left or the right.', 'बाएँ या दाएँ एक तीर दिखेगा।'), T('Tap the way the arrow POINTS, wherever it is.', 'तीर जिस ओर इशारा करे, वह छुएँ — वह कहीं भी हो।')];
     else if (mode.hidden) lines = [T('Sort each card. The rule is not told — find it from the feedback.', 'हर कार्ड छाँटिए। नियम बताया नहीं जाएगा — जवाबों से पता कीजिए।'), T('Now and then the rule changes. When answers stop being right, try the other rule.', 'बीच-बीच में नियम बदलेगा। जवाब सही होना बंद हों तो दूसरा नियम आज़माइए।')];
-    else { const r = SETS[mode.set].rules; lines = [T('Each picture can be sorted in two ways: {a}, or {b}', 'हर चित्र दो तरह से छाँटा जा सकता है: {a}, या {b}', { a: L(r[0].name), b: L(r[1].name) }), T('The rule in use is always shown at the top. When it changes, we will stop and tell you.', 'चल रहा नियम हमेशा ऊपर दिखेगा। बदलने पर हम रुककर बताएँगे।')]; }
+    else if (step && step.rule === 'single') { const r = SETS[mode.set].rules; lines = [T('Sort each picture by one rule: {a}', 'हर चित्र को एक नियम से छाँटिए: {a}', { a: L(r[0].name) }), T('The rule is always shown at the top.', 'नियम हमेशा ऊपर दिखेगा।')]; }
+    else { const r = SETS[mode.set].rules; lines = [T('Each picture can be sorted in two ways: {a}, or {b}', 'हर चित्र दो तरह से छाँटा जा सकता है: {a}, या {b}', { a: L(r[0].name), b: L(r[1].name) }), step && step.pauseOnSwitch === false ? T('The rule in use is shown at the top. When it changes, a short message appears — keep going with the new rule.', 'चल रहा नियम ऊपर दिखेगा। बदलने पर एक छोटा संदेश आएगा — नए नियम से जारी रखिए।') : T('The rule in use is always shown at the top. When it changes, we will stop and tell you.', 'चल रहा नियम हमेशा ऊपर दिखेगा। बदलने पर हम रुककर बताएँगे।')]; }
     if (mode.englishOnly && lang() === 'hi') lines.push(T('', 'ध्यान दें: इस खेल में अंग्रेज़ी अक्षर हैं। बिना अक्षर वाला विकल्प "फल या सब्ज़ी" है।'));
     return { lines: lines.filter(Boolean), say: lines.join(' ') };
   },
-  async demo(ctx, mode) {
+  async demo(ctx, mode, step) {
+    if (mode.kind === 'stroop' && step && step.rule === 'no-conflict') { ctx.stage.appendChild(h('div', { class: 'stroop patch', style: { background: STROOP_COLS[1][0] } })); await ctx.say(T('This patch is blue, so we tap Blue.', 'यह टुकड़ा नीला है, इसलिए नीला छूते हैं।')); ctx.stage.appendChild(h('p', { class: 'big center', text: '✓ ' + L(STROOP_COLS[1][1]) })); await ctx.wait(2200); return; }
     if (mode.kind === 'stroop') { ctx.stage.appendChild(h('div', { class: 'stroop', style: { color: STROOP_COLS[1][0] }, text: L(STROOP_COLS[0][1]) })); await ctx.say(T('The word says red, but the ink is blue. So the answer is blue.', 'शब्द लाल लिखा है, पर स्याही नीली है। तो उत्तर नीला है।')); await ctx.wait(2500); return; }
     if (mode.kind === 'arrows') { ctx.stage.appendChild(h('div', { class: 'arrowrow' }, [h('span', { class: 'arrow', text: '←' }), h('span', {}), h('span', {})])); await ctx.say(T('The arrow is on the left and points left. Answer: left. If it were on the right but pointing left, the answer is still left.', 'तीर बाईं ओर है और बाएँ इशारा करता है। उत्तर: बाएँ। अगर दाईं ओर हो पर बाएँ इशारा करे, तब भी उत्तर बाएँ।')); await ctx.wait(2000); return; }
     const set = SETS[mode.set], it = set.items()[0], rule = set.rules[0];
@@ -71,6 +75,11 @@ const game = {
     const ans = rule.answers.find(a => a[0] === it.a[rule.id]);
     await ctx.say(T('The rule is: {r}. This one is {a}.', 'नियम है: {r}। यह {a} है।', { r: L(rule.name), a: L(ans[1]) }));
     ctx.stage.appendChild(h('p', { class: 'big center', text: '✓ ' + L(ans[1]) })); await ctx.wait(2200);
+    if (step && (step.rule === 'switch' || step.rule === 'hidden')) {           /* show what a rule change looks like */
+      const r2 = set.rules[1], it2 = set.items().find(x => x.a[r2.id] !== undefined) || it, a2 = r2.answers.find(a => a[0] === it2.a[r2.id]);
+      ctx.clearStage(); ctx.stage.append(h('p', { class: 'big', text: step.rule === 'hidden' ? T('Later the rule changes without warning. When your answers stop being right, try the other rule:', 'बाद में नियम बिना बताए बदलेगा। जवाब सही होना बंद हो तो दूसरा नियम आज़माइए:') : T('Now the rule changes:', 'अब नियम बदलता है:') }), ruleBanner(r2), h('div', { class: 'cuepic', html: it2.html }), h('p', { class: 'big center', text: '✓ ' + L(a2[1]) }));
+      await ctx.say(T('New rule: {r}. This one is {a}.', 'नया नियम: {r}। यह {a} है।', { r: L(r2.name), a: L(a2[1]) })); await ctx.wait(2200);
+    }
   },
   async trial(ctx, mode, step, opts) {
     if (mode.kind === 'stroop') return stroopTrial(ctx, mode, step, opts);
@@ -136,10 +145,10 @@ async function switchTrial(ctx, mode, step, { phase, guided }) {
   const perseverative = !r.correct && S.prevRule != null && r.value === item.a[set.rules[S.prevRule].id] && item.a[set.rules[S.prevRule].id] !== item.a[rule.id];
   if (phase === 'scored') S.correctRun = r.correct ? S.correctRun + 1 : 0;
   ctx.feedback(r.correct ? 'good' : 'bad', r.correct ? T('Right.', 'सही।') : mode.hidden ? T('Not this time. Try thinking about the other way to sort.', 'इस बार नहीं। छाँटने का दूसरा तरीक़ा सोचिए।') : T('The rule now is: {r}.', 'अभी का नियम: {r}।', { r: L(rule.name) }));
-  ctx.rec.trial(phase, { stimulusId: item.id, rule: rule.id, trialType, correctResponse: item.a[rule.id], responseCategory: r.correct ? 'correct' : perseverative ? 'perseverative_error' : 'error', correct: r.correct, rtMs: r.rtMs, perseverative, variant: mode.id });
+  ctx.rec.trial(phase, { chance: 1 / opts.length, stimulusId: item.id, rule: rule.id, trialType, correctResponse: item.a[rule.id], responseCategory: r.correct ? 'correct' : perseverative ? 'perseverative_error' : 'error', correct: r.correct, rtMs: r.rtMs, perseverative, variant: mode.id });
   if (phase === 'scored') S.started = true;
   await ctx.wait(r.correct ? 600 : 1400);
-  return { correct: r.correct };
+  return { correct: r.correct, chance: 1 / opts.length };
 }
 
 async function colourCheck(ctx) {
@@ -167,7 +176,7 @@ async function stroopTrial(ctx, mode, step, { phase, guided }) {
   const r = await ctx.choose(opts, { layout: 'grid' }); ctx.mark(r, opts);
   ctx.feedback(r.correct ? 'good' : 'bad', r.correct ? T('Right.', 'सही।') : T('The ink was {c}.', 'स्याही {c} थी।', { c: L(ink[1]) }));
   ctx.rec.trial(phase, { stimulusId: L(word[1]) + '/' + ink[0], conflict, correct: r.correct, rtMs: r.rtMs, responseCategory: r.correct ? 'correct' : 'error' });
-  await ctx.wait(r.correct ? 500 : 1300); return { correct: r.correct };
+  await ctx.wait(r.correct ? 500 : 1300); return { correct: r.correct, chance: 1 / opts.length };
 }
 async function arrowTrial(ctx, mode, step, { phase, guided }) {
   const dir = ctx.rng.pick(['left', 'right']), conflict = ctx.rng.next() < (phase === 'scored' ? step.conflict : 0.5);
@@ -179,5 +188,5 @@ async function arrowTrial(ctx, mode, step, { phase, guided }) {
   const r = await ctx.choose(opts, { layout: 'row' }); ctx.mark(r, opts);
   ctx.feedback(r.correct ? 'good' : 'bad', r.correct ? T('Right.', 'सही।') : dir === 'left' ? T('It pointed left.', 'यह बाएँ इशारा कर रहा था।') : T('It pointed right.', 'यह दाएँ इशारा कर रहा था।'));
   ctx.rec.trial(phase, { stimulusId: dir + '@' + side, conflict, correct: r.correct, rtMs: r.rtMs, responseCategory: r.correct ? 'correct' : 'error' });
-  await ctx.wait(r.correct ? 500 : 1200); return { correct: r.correct };
+  await ctx.wait(r.correct ? 500 : 1200); return { correct: r.correct, chance: 1 / opts.length };
 }

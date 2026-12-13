@@ -25,12 +25,13 @@ const game = {
     spanMode('numbers', ['Number sequence (see)', 'अंकों का क्रम (देखकर)'], 'numbers', [2, 3, 4], 9),
     spanMode('heard', ['Number sequence (listen)', 'अंकों का क्रम (सुनकर)'], 'heard', [2, 3, 4], 9),
     spanMode('back', ['Backwards numbers', 'उल्टा क्रम'], 'back', [1, 2, 3], 8),
-    { id: 'nback', name: ['Same as before?', 'पहले जैसा?'], kind: 'nback', steps: [{ id: '1back-slow', tier: 'supported', n: 1, ms: 2500 }, { id: '1back', tier: 'standard', n: 1, ms: 1800 }, { id: '2back-slow', tier: 'advanced', n: 2, ms: 2500 }, { id: '2back', tier: 'advanced', n: 2, ms: 1800 }],
+    { id: 'nback', name: ['Same as before?', 'पहले जैसा?'], kind: 'nback', steps: [{ id: '1back-slow', tier: 'supported', rule: '1back', n: 1, ms: 2500 }, { id: '1back', tier: 'standard', rule: '1back', n: 1, ms: 1800 }, { id: '2back-slow', tier: 'advanced', rule: '2back', n: 2, ms: 2500 }, { id: '2back', tier: 'advanced', rule: '2back', n: 2, ms: 1800 }],
       blocks: 3, blockSize: 14, chance: 0.5, minTrials: 10, guidedTrials: 1, check: { n: 4, pass: 3 }, algorithmVersion: 'nback-2.0' },
     { id: 'follow', name: ['Remember and Follow', 'याद रखें और करें'], kind: 'follow', steps: [{ id: 'actions-2', tier: 'supported', n: 2 }, { id: 'actions-3', tier: 'standard', n: 3 }, { id: 'actions-4', tier: 'advanced', n: 4 }, { id: 'actions-5', tier: 'advanced', n: 5 }],
       blocks: 2, blockSize: 5, chance: 0, minTrials: 4, guidedTrials: 1, check: { n: 2, pass: 1 }, algorithmVersion: 'follow-1.0' }
   ],
-  intro(mode) {
+  intro(mode, step) {
+    step = step || mode.steps[0];
     const m = {
       tiles: [T('Squares will light up one at a time.', 'खाने एक-एक करके चमकेंगे।'), T('Then tap them in the same order. If you tap the wrong one, use Undo.', 'फिर उसी क्रम में छुएँ। ग़लत छू जाए तो "वापस" दबाएँ।')],
       numbers: [T('Numbers will appear one at a time.', 'अंक एक-एक करके दिखेंगे।'), T('Then enter them in the same order.', 'फिर उन्हें उसी क्रम में दबाएँ।')],
@@ -39,11 +40,11 @@ const game = {
       nback: [T('Pictures will appear one after another.', 'चित्र एक के बाद एक आएँगे।'), T('For each one, say whether it is the SAME as the one just before.', 'हर चित्र के लिए बताइए कि क्या यह ठीक पिछले वाले जैसा है।')],
       follow: [T('You will hear a few everyday steps, like "Pick up the keys, then close the door".', 'आप कुछ रोज़ के काम सुनेंगे, जैसे "चाबी उठाइए, फिर दरवाज़ा बंद कीजिए"।'), T('Then tap the pictures of the steps in the same order.', 'फिर उन कामों के चित्र उसी क्रम में छुएँ।')]
     }[mode.kind];
-    if (mode.kind === 'nback') m.push(T('Later, if you are doing well, you may be asked about the picture TWO before. You can also stay with one.', 'बाद में, अगर अच्छा चल रहा हो, तो दो पहले वाले चित्र के बारे में पूछा जा सकता है। आप एक पर भी रह सकते हैं।'));
+    if (mode.kind === 'nback' && step && step.n === 2) { m.length = 0; m.push(T('Pictures will appear one after another.', 'चित्र एक के बाद एक आएँगे।'), T('Now compare each picture with the one TWO before it, not the one just before.', 'अब हर चित्र को ठीक पिछले से नहीं, बल्कि उससे पहले वाले (दो पहले) चित्र से मिलाइए।')); }
     return { lines: m, say: m.join(' ') };
   },
-  async demo(ctx, mode) {
-    if (mode.kind === 'nback') return demoNback(ctx);
+  async demo(ctx, mode, step) {
+    if (mode.kind === 'nback') return (step && step.n === 2) ? demoNback2(ctx) : demoNback(ctx);
     if (mode.kind === 'follow') { const seq = [ACTIONS[0], ACTIONS[2]]; ctx.stage.appendChild(h('p', { class: 'big', text: seq.map(a => L(a[1])).join(', ') + '.' })); await ctx.say(seq.map(a => L(a[1])).join('. ')); const g = cardGrid(ctx, [ACTIONS[0], ACTIONS[1], ACTIONS[2], ACTIONS[3]]); for (const a of seq) { await ctx.wait(900); g.cards[ACTIONS.indexOf(a) <= 3 ? [ACTIONS[0], ACTIONS[1], ACTIONS[2], ACTIONS[3]].indexOf(a) : 0].classList.add('sel'); } await ctx.say(T('We tapped the keys first, then the door.', 'हमने पहले चाबी, फिर दरवाज़ा छुआ।')); await ctx.wait(1200); return; }
     const seq = mode.kind === 'tiles' ? [2, 6] : [4, 7], back = mode.kind === 'back';
     if (mode.kind === 'tiles') { const g = tileGrid(ctx, 3); for (const i of seq) { g.cells[i].classList.add('lit'); await ctx.wait(800); g.cells[i].classList.remove('lit'); await ctx.wait(300); } ctx.status(T('Then we tap the same squares in the same order:', 'फिर वही खाने उसी क्रम में छूते हैं:')); for (const [n, i] of seq.entries()) { await ctx.wait(700); g.cells[i].classList.add('sel'); g.cells[i].textContent = String(n + 1); } }
@@ -177,6 +178,12 @@ async function demoNback(ctx) {
     const txt = i === 0 ? T('First picture: nothing to compare yet.', 'पहला चित्र: अभी मिलाने को कुछ नहीं।') : seq[i] === seq[i - 1] ? T('Cup, and before it a cup: SAME.', 'कप, और उससे पहले भी कप: वैसा ही।') : T('Different from the one before.', 'पिछले वाले से अलग।');
     ctx.status(txt); await ctx.say(txt); await ctx.wait(900);
   }
+}
+async function demoNback2(ctx) {
+  const seq = ['apple', 'cup', 'apple', 'key'];
+  const row = h('div', { class: 'nbrow' }); ctx.stage.appendChild(row);
+  const say = [T('First picture: apple.', 'पहला चित्र: सेब।'), T('Cup: there is nothing two back yet.', 'कप: अभी दो पहले कुछ नहीं।'), T('Apple — two pictures back was also an apple: SAME.', 'सेब — दो चित्र पहले भी सेब था: वैसा ही।'), T('Key — two back was a cup: DIFFERENT.', 'चाबी — दो पहले कप था: अलग।')];
+  for (let i = 0; i < seq.length; i++) { row.appendChild(h('div', { class: 'nbitem', html: art(seq[i], { size: 56 }) })); ctx.status(say[i]); await ctx.say(say[i]); await ctx.wait(900); }
 }
 async function nbackTrial(ctx, mode, step, phase, guided) {
   const S = ctx.nb || (ctx.nb = { hist: [] });
