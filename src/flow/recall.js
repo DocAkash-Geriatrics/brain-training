@@ -30,7 +30,11 @@ export async function chooseMethod(ctx, { force = null } = {}) {
     { value: 'helper', label: T('A helper listens and marks it', 'सहायक सुनकर निशान लगाए') },
     { value: 'speak', label: T('Speak to the phone (microphone)', 'फ़ोन से बोलकर (माइक्रोफ़ोन)'), icon: ICON.mic },
     { value: 'type', label: T('Type the answer', 'जवाब टाइप करूँ') }];
+  /* v10.3: only the response methods the clinician allowed are offered (self-check is always kept as a safe fallback) */
+  const plan = (store.profile() || {}).plan, allowed = plan && plan.programme && plan.programme.prefs && plan.programme.prefs.responseMethods;
+  if (allowed && allowed.length) { for (let i = opts.length - 1; i >= 0; i--) if (!allowed.includes(opts[i].value) && opts[i].value !== 'self') opts.splice(i, 1); }
   if (saved) opts.sort((a, b) => (b.value === saved) - (a.value === saved));
+  if (opts.length === 1) { ctx.answerMethod = 'self'; return 'self'; }
   const r = await ctx.choose(opts, { layout: 'col' });
   let m = r.value;
   if (m === 'speak') m = await micTest(ctx) ? 'speak' : 'self';

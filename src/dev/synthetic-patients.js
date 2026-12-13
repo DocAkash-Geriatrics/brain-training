@@ -1,0 +1,33 @@
+/* Synthetic test patients A–T (spec §34). ENTIRELY INVENTED. Used by unit tests, the 52-week simulation and the
+   development "Load synthetic patients" button. No real patient data. */
+const S = (vse, naming, attention, language, abstraction, recall, orientation) => ({ vse, naming, attention, language, abstraction, recall, orientation });
+const meas = (pct, lo, hi, cls, raw) => ({ raw, percentile: pct, lo, hi, classification: cls, verified: true, completion: 'complete', concerns: [] });
+const avgC = { pal: meas(50, 45, 55, 'Average', 8), swm_err: meas(50, 45, 55, 'Average', 15), swm_strat: meas(50, 47, 52, 'Average', 8), mts_speed: meas(50, 46, 54, 'Average', 990), mts_att: meas(50, 48, 52, 'Average', 40) };
+const cantab = (over, date = '2026-10-20') => ({ reportFormat: 'centre-report-v1', date, entryMode: 'manual', measures: Object.assign({}, avgC, over) });
+const moca = (o) => Object.assign({ version: 'moca-8.1-en', date: '2026-10-15', level: 'B', educationYears: 14 }, o);
+const base = (o) => Object.assign({ language: 'en', sex: 'female', ageAtAssessment: 70, educationYears: 14, literacy: 'reads_writes', category: 'mci', severity: 'not_stated', independence: 'independent', supervision: 'none', caregiver: false, familiarity: 'some', access: [], priorities: [], goals: [], preferredMinutes: 15, scales: {} }, o);
+/* engagement: probability of training on a scheduled day, fraction of prescribed minutes done, fatigue/frustration report rates,
+   game accuracy, optional minutes per day, early-stop rate. Used only by the simulator. */
+const E = (o) => Object.assign({ attend: 0.9, complete: 0.95, fatigue: 0.05, frustration: 0.03, accuracy: 0.75, optional: 0, earlyStop: 0.05, assisted: 0, willingMore: true }, o);
+export const SYNTHETIC_PATIENTS = [
+  { id: 'A', note: 'MoCA total score only; no CANTAB', clinical: base({ pathway: 'A' }), moca: moca({ level: 'A', reportedTotal: 24, reportedIncludesAdjustment: 'no' }), engagement: E({}) },
+  { id: 'B', note: 'Complete MoCA, relatively weak delayed recall; no CANTAB', clinical: base({ pathway: 'A' }), moca: moca({ sections: S(5, 3, 6, 3, 2, 1, 6), reportedTotal: 26, reportedIncludesAdjustment: 'no' }), engagement: E({}) },
+  { id: 'C', note: 'Complete MoCA, attention and executive concerns; no CANTAB', clinical: base({ pathway: 'A' }), moca: moca({ sections: S(3, 3, 3, 3, 1, 5, 6) }), engagement: E({}) },
+  { id: 'D', note: 'Hindi MoCA, limited formal education; no CANTAB', clinical: base({ pathway: 'A', language: 'hi', educationYears: 4, literacy: 'limited' }), moca: moca({ version: 'moca-8.1-hi-in', educationYears: 4, applyAdjustment: true, sections: S(4, 3, 5, 2, 1, 3, 5) }), engagement: E({}) },
+  { id: 'E', note: 'CANTAB only; low episodic memory and processing speed', clinical: base({ pathway: 'B' }), cantab: cantab({ pal: meas(3, 2, 4, 'Very Poor', 38), mts_speed: meas(8, 6, 9, 'Poor', 1650) }), engagement: E({}) },
+  { id: 'F', note: 'CANTAB only; low memory, preserved executive strategy', clinical: base({ pathway: 'B' }), cantab: cantab({ pal: meas(4, 3, 5, 'Very Poor', 34), swm_strat: meas(85, 82, 88, 'Superior', 6) }), engagement: E({}) },
+  { id: 'G', note: 'Both; concordant memory concerns', clinical: base({ pathway: 'C' }), moca: moca({ sections: S(5, 3, 6, 3, 2, 1, 6) }), cantab: cantab({ pal: meas(3, 2, 4, 'Very Poor', 38) }), engagement: E({}) },
+  { id: 'H', note: 'MoCA delayed recall 5/5; CANTAB PAL percentile 2', clinical: base({ pathway: 'C' }), moca: moca({ sections: S(5, 3, 6, 3, 2, 5, 6) }), cantab: cantab({ pal: meas(2, 1, 3, 'Very Poor', 42) }), engagement: E({}) },
+  { id: 'I', note: 'MoCA delayed recall 0/5; CANTAB PAL percentile 90', clinical: base({ pathway: 'C' }), moca: moca({ sections: S(5, 3, 6, 3, 2, 0, 6) }), cantab: cantab({ pal: meas(90, 88, 92, 'Superior', 0) }), engagement: E({}) },
+  { id: 'J', note: 'Normal-range CANTAB; subjective memory concerns', clinical: base({ pathway: 'B', category: 'scd', concerns: 'Forgets names and where things are' }), cantab: cantab({}), engagement: E({}) },
+  { id: 'K', note: 'Mild dementia with caregiver assistance', clinical: base({ pathway: 'A', category: 'major_ncd', severity: 'mild', independence: 'some_help', supervision: 'present', caregiver: true, preferredMinutes: 10 }), moca: moca({ level: 'A', reportedTotal: 17, reportedIncludesAdjustment: 'no' }), engagement: E({ assisted: 1, complete: 0.85 }) },
+  { id: 'L', note: 'Major neurocognitive disorder needing supported activities', clinical: base({ pathway: 'D', category: 'major_ncd', severity: 'moderate', independence: 'substantial_help', supervision: 'direct', caregiver: true, supportedOnly: true, preferredMinutes: 5 }), engagement: E({ assisted: 1, complete: 0.8, attend: 0.8 }) },
+  { id: 'M', note: 'Visual and motor difficulties affecting timed activities', clinical: base({ pathway: 'A', access: ['visual', 'motor', 'tremor'] }), moca: moca({ sections: S(4, 3, 4, 3, 2, 3, 6) }), prefs: { timePressure: 'prohibited' }, engagement: E({}) },
+  { id: 'N', note: 'Incomplete assessment information', clinical: base({ pathway: 'C' }), moca: moca({ sections: { vse: 4, naming: 3, recall: 2 } }), cantab: cantab({ swm_err: { completion: 'not_assessed' }, mts_speed: Object.assign(meas(20, 15, 27, 'Poor', 1300), { verified: true, completion: 'terminated_early' }) }), engagement: E({ attend: 0.6 }) },
+  { id: 'O', note: 'All activity weights zero / all games excluded', clinical: base({ pathway: 'D' }), prefs: { excludedGames: ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8'] }, engagement: E({}) },
+  { id: 'P', note: 'Only one eligible activity', clinical: base({ pathway: 'D' }), prefs: { excludedGames: ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'], excludedModes: ['m8:medbox', 'm8:hisaab', 'm8:staysafe'] }, engagement: E({}) },
+  { id: 'Q', note: 'Good performance with frequent fatigue', clinical: base({ pathway: 'A' }), moca: moca({ sections: S(5, 3, 5, 3, 2, 3, 6) }), engagement: E({ accuracy: 0.92, fatigue: 0.6, complete: 0.9, willingMore: false }) },
+  { id: 'R', note: 'Poor performance, good tolerance', clinical: base({ pathway: 'A' }), moca: moca({ sections: S(3, 2, 3, 2, 1, 1, 5) }), engagement: E({ accuracy: 0.4, fatigue: 0.02, complete: 1, frustration: 0.05 }) },
+  { id: 'S', note: 'High optional practice, low prescribed adherence', clinical: base({ pathway: 'A' }), moca: moca({ sections: S(5, 3, 6, 3, 2, 2, 6) }), engagement: E({ attend: 0.35, complete: 0.6, optional: 25 }) },
+  { id: 'T', note: 'No cognitive assessment; clinician-approved general practice', clinical: base({ pathway: 'D', category: 'scd' }), engagement: E({}) }
+];

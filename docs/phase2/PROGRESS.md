@@ -18,3 +18,4 @@ Publishing: Claude cannot push; each milestone is delivered as a zip of changed 
 
 ## Log
 - 13 Dec: branch created; audit of 10.1 complete (working copy identical to 06e5817).
+- 13 Dec: 10.2 code complete (clinical store, MoCA/CANTAB entry+validation, local PDF import, 8-step wizard, exports). Snapshot /home/claude/snap102 served on :8767 for regression; logs in /tmp/r102. Local commit made. Next: 10.3 profile.js, allocation (suggest.js), scheduler.js, synthetic patients.

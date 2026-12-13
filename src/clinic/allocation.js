@@ -5,7 +5,7 @@
    The cut-offs below were chosen in v9 for weighting only; they are documented in docs/VALIDATION_ASSUMPTIONS.md
    and are expected to be reviewed by the clinical team before Phase 2. No new thresholds were introduced in v10.
    Raw scores stay on the clinic side; devices receive only weights, focus domains and schedule. */
-export const ALLOCATION_VERSION = 'alloc-v9-legacy';
+export const ALLOCATION_VERSION = 'alloc-v9-legacy';   // kept for reproducibility of pre-Phase-2 codes; not used for new programmes
 export const DOMS = [
   ['memory', ['Memory', 'याददाश्त']], ['attention', ['Attention', 'ध्यान']], ['speed', ['Processing speed', 'सोचने की तेज़ी']],
   ['working', ['Working memory', 'कार्यशील स्मृति']], ['executive', ['Planning and flexibility', 'योजना और लचीलापन']],
@@ -38,12 +38,17 @@ export const focusOf = def => DOMS.map(d => d[0]).filter(k => def[k] != null && 
 function hashStr(s) { let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } x ^= x >>> 16; x = Math.imul(x, 0x85ebca6b); x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35); x ^= x >>> 16; return (x >>> 0) / 4294967296; }
 const isoDay = ms => new Date(ms).toISOString().slice(0, 10);
 function rawTask(seed, day, weights, exclude) {
-  let keys = GAME_KEYS.filter(k => k !== exclude && (weights[k] ?? 1) > 0); if (!keys.length) keys = GAME_KEYS.slice();
+  /* v10.3 fix: zero weights are always respected. If every game is zero there is NO fallback (previously all games were
+     silently re-enabled). Only when the single remaining game was yesterday's may it repeat. */
+  const positive = GAME_KEYS.filter(k => (weights[k] ?? 1) > 0);
+  if (!positive.length) return null;
+  let keys = positive.filter(k => k !== exclude); if (!keys.length) keys = positive;
   const tot = keys.reduce((s, k) => s + (weights[k] ?? 1), 0); let r = hashStr(seed + '|' + day) * tot;
   for (const k of keys) { r -= (weights[k] ?? 1); if (r < 0) return k; } return keys[keys.length - 1];
 }
 export function suggestion(plan, pid, ms = Date.now()) {
   const w = (plan && plan.weights) || {}, seed = plan && plan.code ? plan.code : pid; let prev = null;
   for (let i = 21; i >= 0; i--) prev = rawTask(seed, isoDay(ms - i * 864e5), w, prev);
-  return { game: prev, algorithmVersion: ALLOCATION_VERSION, validated: false };
+  if (prev == null) return { game: null, status: 'NO_ELIGIBLE_ACTIVITY', algorithmVersion: ALLOCATION_VERSION, validated: false };
+  return { game: prev, status: 'OK', algorithmVersion: ALLOCATION_VERSION, validated: false };
 }

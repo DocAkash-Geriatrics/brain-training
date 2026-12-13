@@ -16,6 +16,7 @@ import { art } from './ui/art.js';
 import { GAMES, byId, modeOf } from './games/registry.js';
 import { runActivity } from './flow/gameflow.js';
 import { suggestion, DOMS, ALLOCATION_VERSION } from './clinic/allocation.js';
+import { weekSchedule } from './clinical/scheduler.js';
 import { renderClinician } from './clinic/clinician.js';
 import * as mock from './dev/mock-backend.js';
 
@@ -229,11 +230,29 @@ function whoIsUsing() {
 function todayInfo() {
   const me = store.profile(), sch = schedule(me), byDay = practiceMsByDay();
   const todayMin = Math.floor((byDay[isoDay(Date.now())] || 0) / 60000);
-  const sug = suggestion(me.plan, me.id);
-  const game = byId(sug.game) || GAMES[1];
+  let game = null, mode = null, minutesToday = null, restDay = false;
+  if (me.plan && me.plan.programme) {               // Phase 2 clinical programme: today's blocks from the approved weekly schedule
+    const t = programmeToday(me);
+    if (t.block) { game = byId(t.block.game); mode = t.block.mode; minutesToday = t.minutes; }
+    else if (t.status === 'OK') restDay = true;
+  } else {
+    const sug = suggestion(me.plan, me.id);
+    game = sug.status === 'NO_ELIGIBLE_ACTIVITY' ? null : byId(sug.game);   // no hidden fallback activity
+  }
   const weekStart = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); const dow = (d.getDay() + 6) % 7; return d.getTime() - dow * DAY; })();
   const week = Array.from({ length: 7 }, (_, i) => { const ms = weekStart + i * DAY; return { ms, done: (byDay[isoDay(ms)] || 0) >= sch.minutesPerSession * 60000, today: isoDay(ms) === isoDay(Date.now()) }; });
-  return { me, sch, todayMin, game, week, daysDone: week.filter(w => w.done).length };
+  return { me, sch, todayMin, game, mode, minutesToday, restDay, week, daysDone: week.filter(w => w.done).length };
+}
+/* local Monday-first day index and programme week (weeks since approval, local calendar) */
+export function localDayIndex(ms = Date.now()) { return (new Date(ms).getDay() + 6) % 7; }
+export function programmeWeek(approvedAt, ms = Date.now()) { const a = new Date(approvedAt); a.setHours(0, 0, 0, 0); const mon = a.getTime() - localDayIndex(a.getTime()) * DAY; return Math.max(0, Math.floor((new Date(ms).setHours(0, 0, 0, 0) - mon) / (7 * DAY) + 1e-9)); }
+export function programmeToday(me, ms = Date.now()) {
+  const P = me.plan.programme, wk = programmeWeek(P.approvedAt, ms);
+  const sched = weekSchedule({ activities: P.activities, prefs: P.prefs }, { pid: me.plan.clinicalPid, weekIndex: wk, dayMinutes: P.dayMinutes, programmeVersion: P.version });
+  if (sched.status !== 'OK') return { week: wk, blocks: [], block: null, minutes: 0, status: sched.status };
+  const day = sched.days[localDayIndex(ms)], done = new Set(store.events().filter(e => e.type === 'session_end' && isoDay(e.ts) === isoDay(ms) && e.completed).map(e => e.game + ':' + e.mode));
+  const next = day.blocks.find(b => !done.has(b.activity)) || null;
+  return { week: wk, blocks: day.blocks, block: next || day.blocks[0] || null, minutes: day.minutes, status: 'OK', allDone: day.blocks.length > 0 && !next };
 }
 function ring(min, target) {
   const f = Math.min(1, min / target), R = 44, C = 2 * Math.PI * R, arc = f > 0;
@@ -242,7 +261,10 @@ function ring(min, target) {
 function home() {
   const t = todayInfo(), resume = store.get(store.k(t.me.id, 'resume'), null);
   const rg = byId(resume && resume.game);
-  const g = t.game, m = g.modes[0];
+  const g = t.game, m = g ? (t.mode ? g.modes.find(x => x.id === t.mode) || g.modes[0] : g.modes[0]) : null;
+  if (!g && t.restDay) { screen([h('h1', { text: greeting() + ', ' + t.me.nickname }), card([h('h2', { text: T('Today is a planned rest day', 'आज आराम का दिन है') }), h('p', { class: 'big', text: T('Rest is part of the programme. If you like, you can do an optional activity.', 'आराम भी कार्यक्रम का हिस्सा है। चाहें तो कोई वैकल्पिक गतिविधि कर सकते हैं।') })], 'hero'),
+    h('nav', { class: 'nav' }, [btn(T('Optional activities', 'वैकल्पिक गतिविधियाँ'), () => go('#/activities'), { kind: 'secondary', icon: ICON.grid }), btn(T('My progress', 'मेरी प्रगति'), () => go('#/progress'), { kind: 'secondary', icon: ICON.chart }), btn(T('Help', 'मदद'), () => go('#/help'), { kind: 'secondary', icon: ICON.help }), btn(T('Settings', 'सेटिंग'), () => go('#/settings'), { kind: 'secondary', icon: ICON.gear })])]); return; }
+  if (!g) { screen([h('h1', { text: greeting() + ', ' + t.me.nickname }), card([h('p', { class: 'big', text: T('Your clinic is preparing your activity plan. Please check with your clinic.', 'आपका क्लिनिक आपकी गतिविधि योजना तैयार कर रहा है। कृपया अपने क्लिनिक से बात करें।') })]), btn(T('Help', 'मदद'), () => go('#/help'), { kind: 'secondary', icon: ICON.help })]); return; }
   screen([
     h('h1', { text: greeting() + ', ' + t.me.nickname }),
     h('p', { class: 'note', text: dateLabel(Date.now()) }),
@@ -274,15 +296,16 @@ function syncNote() {
 function activities() {
   const me = store.profile(), focus = new Set((me.plan && me.plan.focus) || []);
   screen([h('h1', { text: T('All activities', 'सभी गतिविधियाँ') }), h('p', { class: 'note', text: T('You can play any activity, any time.', 'आप कोई भी गतिविधि, कभी भी खेल सकते हैं।') }),
-    h('div', { class: 'actlist' }, GAMES.flatMap(g => [
+    h('div', { class: 'actlist' }, GAMES.filter(g => !(me.plan && me.plan.programme) || me.plan.programme.activities.some(a => a.game === g.id)).flatMap(g => [
       h('h2', { class: 'acthead' }, [h('span', { text: L(g.name) }), (me.plan && me.plan.weights && me.plan.weights[g.id] >= 3) ? h('span', { class: 'tag', text: T('suggested for you', 'आपके लिए सुझाई') }) : null]),
       h('p', { class: 'note', text: L(g.domain) }),
-      h('div', { class: 'modes' }, g.modes.map(m => btn(L(m.name), () => go(`#/play/${g.id}/${m.id}`), { kind: 'secondary' })))
+      h('div', { class: 'modes' }, g.modes.filter(m => !(me.plan && me.plan.programme) || me.plan.programme.activities.some(a => a.id === g.id + ':' + m.id)).map(m => btn(L(m.name), () => go(`#/play/${g.id}/${m.id}`), { kind: 'secondary' })))
     ]))]);
 }
 async function play(gid, mid) {
   const g = byId(gid); if (!g) return go('#/home', true);
   const m = modeOf(g, mid), me = store.profile();
+  if (me.plan && me.plan.programme && !me.plan.programme.activities.some(a => a.id === g.id + ':' + m.id)) return go('#/activities', true);   // clinician exclusions are always respected
   playing = true; clear(app);
   try {
     await runActivity({ app, game: g, mode: m, startTier: (me.plan && me.plan.startTier) || 'supported', clinicianOverride: me.plan ? Object.assign({}, me.plan.levelOverride || {}, { bounds: me.plan.levelBounds || null }) : null,

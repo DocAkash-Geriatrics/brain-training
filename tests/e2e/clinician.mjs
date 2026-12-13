@@ -2,9 +2,10 @@
 import { launch, newPage, register, BASE } from './helpers.mjs';
 import fs from 'node:fs'; import path from 'node:path';
 const FIX = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'fixtures');
-const results = []; const b = await launch();
+const MAIN = import.meta.url === `file://${process.argv[1]}`;
+const results = []; const b = MAIN ? await launch() : null;
 const assert = (c, m) => { if (!c) throw new Error(m); };
-async function t(name, fn) { try { const n = await fn(); results.push({ name, ok: true, note: n || '' }); console.log('PASS', name, n || ''); } catch (e) { results.push({ name, ok: false, note: String(e.message || e).slice(0, 400) }); console.log('FAIL', name, String(e.message || e).slice(0, 400)); } }
+async function t(name, fn) { if (!MAIN) return; if (process.env.ONLY && !name.includes(process.env.ONLY)) return; try { const n = await fn(); results.push({ name, ok: true, note: n || '' }); console.log('PASS', name, n || ''); } catch (e) { const at = (String(e.stack).match(/clinician.mjs:(\d+)/) || [])[1]; results.push({ name, ok: false, note: String(e.message || e).slice(0, 400) + ' @line ' + at }); console.log('FAIL', name, String(e.message || e).slice(0, 300), '@line', at); } }
 export async function clinicLogin(p) { await p.evaluate(() => { location.hash = '#/clinic'; }); await p.fill('#okey', 'DEMO-ORGANISER'); await p.getByRole('button', { name: 'Open' }).click(); await p.waitForSelector('text=Overview'); }
 const fieldByLabel = (p, label) => p.locator('.field', { has: p.locator('label', { hasText: label }) }).locator('input, select, textarea').first();
 export async function step1(p, { pseudonym, category = 'mci', language = 'en', edu = '10', age = '72' }) {
@@ -93,6 +94,53 @@ await t('Confirmed CANTAB-only programme can be approved; follow-up adds a new d
   assert(pr.assessments[0].provenance.source === 'pdf' && pr.assessments[0].provenance.reportFingerprint, 'provenance recorded');
   await p.context().close();
 });
-await b.close();
+await t('10.3 MoCA-only: profile review shows a MoCA-supported recall concern; plan editor; approval; device follows the programme', async () => {
+  const p = await newPage(b); await clinicLogin(p); await step1(p, { pseudonym: 'SYN-B01' }); await pathway(p, 'A');
+  await mocaSections(p, { vse: 5, naming: 3, attention: 6, language: 3, abstraction: 2, recall: 1, orientation: 6 }); await p.fill('input[type=date]', '2026-11-02');
+  await p.getByRole('button', { name: 'Save results and continue' }).click(); await p.waitForSelector('text=step 4 of 8');
+  await p.getByRole('button', { name: 'Save profile and continue' }).click(); await p.waitForSelector('text=step 5 of 8');
+  const row = await p.locator('tr', { has: p.locator('th', { hasText: 'Episodic memory' }) }).innerText(); assert(/MoCA-supported concern/.test(row) && /Delayed recall: 1\/5/.test(row), 'episodic row: ' + row);
+  assert((await p.inputValue('[data-domain-priority=episodic_memory]')) === 'secondary', 'suggested secondary');
+  await p.selectOption('[data-domain-priority=episodic_memory]', 'primary');
+  await p.getByRole('button', { name: 'Continue', exact: true }).click(); await p.waitForSelector('text=step 6 of 8');
+  assert(await p.isVisible('text=Week 1 preview'), 'schedule preview');
+  const prim = await p.$$eval('[data-activity]', s => s.filter(x => x.value === 'primary').map(x => x.dataset.activity)); assert(prim.some(x => x.startsWith('m2:')), 'Remember It primary: ' + prim);
+  await p.check('[data-exclude-game=m3]'); await p.waitForTimeout(200);
+  await p.getByRole('button', { name: 'Continue to review' }).click(); await p.waitForSelector('text=step 7 of 8');
+  await fieldByLabel(p, 'Approving clinician').fill('AJ'); await p.getByRole('button', { name: 'Record decision' }).click(); await p.waitForSelector('text=step 8 of 8');
+  await p.getByRole('button', { name: 'Generate participant access code' }).click(); await p.waitForSelector('[data-code]'); const code = await p.getAttribute('[data-code]', 'data-code');
+  const db = await clinicDb(p); const pr = Object.values(db.participants).find(x => x.pseudonym === 'SYN-B01');
+  assert(pr.programmes.length === 2 && pr.programmes[1].data.state === 'approved' && pr.suggestions.length === 1 && pr.resolutions.length === 1, 'history kept');
+  assert(pr.programmes[0].data.clinicianModifications.length > 0, 'clinician modifications recorded');
+  await p.evaluate(() => { localStorage.removeItem('bts10:accounts'); location.hash = '#/welcome'; }); await p.reload(); await register(p, { code, name: 'Bina' });
+  const plan = await p.evaluate(() => JSON.parse(localStorage.getItem('bts10:' + JSON.parse(localStorage.getItem('bts10:accounts')).current + ':profile')).plan);
+  assert(plan.programme && plan.programme.activities.every(a => a.game !== 'm3'), 'device programme excludes m3');
+  await p.evaluate(() => { location.hash = '#/activities'; }); await p.waitForTimeout(300); assert(!(await p.isVisible('text=Sequence Keeper')), 'excluded game not offered');
+  await p.evaluate(() => { location.hash = '#/play/m3/tiles'; }); await p.waitForTimeout(400); assert(!(await p.$('.game')), 'excluded game cannot be opened directly');
+  await p.context().close(); return 'code ' + code;
+});
+await t('10.3 NO_ELIGIBLE_ACTIVITY: excluding every game blocks activation with a clinician message', async () => {
+  const p = await newPage(b); await clinicLogin(p); await step1(p, { pseudonym: 'SYN-O01' }); await pathway(p, 'D');
+  await p.getByRole('button', { name: 'Save results and continue' }).click(); await p.waitForSelector('text=step 4 of 8');
+  await p.getByRole('button', { name: 'Save profile and continue' }).click(); await p.getByRole('button', { name: 'Continue', exact: true }).click(); await p.waitForSelector('text=step 6 of 8');
+  for (const g of ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8']) { await p.check(`[data-exclude-game=${g}]`); await p.waitForTimeout(80); }
+  assert(await p.isVisible('text=NO_ELIGIBLE_ACTIVITY'), 'banner');
+  await p.getByRole('button', { name: 'Continue to review' }).click(); await p.waitForSelector('text=step 7 of 8');
+  assert(await p.isVisible('text=Activation is blocked') && await p.isVisible('text=NO_ELIGIBLE_ACTIVITY'), 'blocked');
+  await fieldByLabel(p, 'Approving clinician').fill('AJ'); await p.getByRole('button', { name: 'Record decision' }).click(); await p.waitForTimeout(300);
+  assert(await p.isVisible('text=step 7 of 8'), 'cannot activate'); await p.context().close();
+});
+await t('10.3 synthetic patients A–T load; discordance (H) is shown for review; plan revision needs re-approval', async () => {
+  const p = await newPage(b); await clinicLogin(p); await p.getByRole('button', { name: 'Programme settings' }).first().click();
+  await p.getByRole('button', { name: 'Load synthetic patients' }).click(); await p.waitForSelector('text=Loaded 20 synthetic patients');
+  await p.getByRole('button', { name: 'Existing participants' }).first().click(); const n = await p.locator('table.data tr').count(); assert(n === 21, 'rows ' + n);
+  await p.locator('tr', { hasText: 'SYN-H' }).getByRole('button', { name: 'Open' }).click(); await p.getByRole('button', { name: 'Cognitive profile' }).click();
+  const row = await p.locator('tr', { has: p.locator('th', { hasText: 'Episodic memory' }) }).innerText(); assert(/Discordant/.test(row), row);
+  assert(await p.isVisible('text=Discrepancies and timing'), 'flag card');
+  await p.getByRole('button', { name: 'Suggested plan' }).click(); await p.getByRole('button', { name: /Save as a new draft version/ }).click(); await p.waitForTimeout(300);
+  await p.getByRole('button', { name: 'Active programme' }).click(); assert(await p.isVisible('text=awaiting approval'), 'draft awaiting approval');
+  await p.context().close();
+});
+if (MAIN) { await b.close();
 fs.mkdirSync('/tmp/results', { recursive: true }); fs.writeFileSync('/tmp/results/clinician.json', JSON.stringify(results, null, 1));
-console.log('CLINICIAN PASSED', results.filter(r => r.ok).length, 'of', results.length);
+console.log('CLINICIAN PASSED', results.filter(r => r.ok).length, 'of', results.length); }
