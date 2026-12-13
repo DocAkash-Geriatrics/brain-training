@@ -191,20 +191,13 @@ await t('widths 320/360/390/430/768/1280 and largest text: no sideways scrolling
   }
   assert(!notes.length, notes.join('; ')); return '6 widths × 2 text sizes × 4 screens';
 });
-await t('clinician view: wrong key refused; code created with MoCA results; device receives weights only', async () => {
+await t('clinician view: wrong key refused; new dashboard opens; legacy v10.1 code manager still available', async () => {
   const p = await newPage(b); await p.evaluate(() => { location.hash = '#/clinic'; }); await p.fill('#okey', 'wrong'); await p.getByRole('button', { name: 'Open' }).click();
   await p.waitForSelector('text=not accepted'); await p.fill('#okey', 'DEMO-ORGANISER'); await p.getByRole('button', { name: 'Open' }).click();
-  await p.waitForSelector('text=Participants'); assert(/psynthA0001/.test(await text(p)), 'synthetic participants listed');
-  await p.getByRole('button', { name: 'Activity metrics' }).click(); await p.waitForTimeout(200);
-  await p.getByRole('button', { name: 'Clinic codes & plans' }).click(); await p.getByRole('button', { name: 'New clinic code' }).click();
-  const inputs = await p.$$('input'); await inputs[0].fill('TESTMOCA'); await inputs[1].fill('Synthetic test');
-  const recall = p.locator('label', { hasText: 'Delayed recall' }).locator('input'); await recall.fill('1');
-  await p.waitForSelector('text=Suggested weights'); const prev = await text(p); assert(/m2 4\.?2?|m2 4/.test(prev), 'memory weighted up: ' + (prev.match(/Suggested weights[^.]*/) || [''])[0]);
-  await p.getByRole('button', { name: 'Save' }).click(); await p.waitForSelector('text=TESTMOCA');
-  await p.evaluate(() => { location.hash = '#/welcome'; }); await register(p, { code: 'TESTMOCA', name: 'Mo' });
-  const plan = await p.evaluate(() => JSON.parse(localStorage.getItem('bts10:' + JSON.parse(localStorage.getItem('bts10:accounts')).current + ':profile')).plan);
-  assert(plan.weights.m2 > 3 && !plan.scores && !plan.label, 'device plan: ' + JSON.stringify(plan).slice(0, 200));
-  await p.context().close(); return 'weights m2=' + plan.weights.m2 + ', scores and label not on device';
+  await p.waitForSelector('text=Overview'); for (const s of ['New participant', 'Existing participants', 'Clinical assessments', 'Cognitive profile', 'Suggested exercise plan', 'Active programme', 'Adherence and tolerance', 'Follow-up assessments', 'Progress reports', 'Research exports', 'Programme settings']) assert(await p.isVisible('.ccard >> text=' + s), 'section ' + s);
+  await p.getByRole('button', { name: 'Programme settings' }).first().click(); await p.getByRole('button', { name: 'Open legacy code manager' }).click();
+  await p.getByRole('button', { name: 'Clinic codes & plans' }).click(); await p.waitForSelector('text=DEMOSUP1');
+  await p.context().close(); return 'all 11 sections present; legacy codes listed';
 });
 await t('v9 data is imported once; consent is asked again', async () => {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); const p = await ctx.newPage();

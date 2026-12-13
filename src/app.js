@@ -16,7 +16,7 @@ import { art } from './ui/art.js';
 import { GAMES, byId, modeOf } from './games/registry.js';
 import { runActivity } from './flow/gameflow.js';
 import { suggestion, DOMS, ALLOCATION_VERSION } from './clinic/allocation.js';
-import { renderClinic } from './clinic/dashboard.js';
+import { renderClinician } from './clinic/clinician.js';
 import * as mock from './dev/mock-backend.js';
 
 const app = document.getElementById('app');
@@ -58,7 +58,7 @@ async function route() {
   const parts = (location.hash || '#/').slice(2).split('/');
   const r = parts[0] || '', me = store.profile();
   document.body.classList.toggle('wide', r === 'clinic');
-  if (r === 'clinic') return renderClinic(app, { go, dev: DEV });
+  if (r === 'clinic') return renderClinician(app, { go, dev: DEV });
   if (!me || !me.consent) {
     if (r === 'start') return onboarding(parseInt(parts[1], 10) || 1);
     if (r === 'who' || (!me && store.listAccounts().length && r !== 'welcome-new')) return whoIsUsing();

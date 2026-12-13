@@ -183,3 +183,32 @@ body.wide #app { max-width: 1100px; }
 @media (max-width: 400px) { :root { --gap: 12px; } .btn { padding: 10px 14px; } .gctrl .btn span:not(.ico) { display: none; } .numlet { font-size: 52px; } .arrowrow { font-size: 60px; } }
 @media (forced-colors: active) { .btn.sel, .tcell.sel { outline: 3px solid CanvasText; } }
 .glevel { margin: 2px 0 0; font-size: var(--fs-small); font-weight: 700; color: var(--accent); }
+/* ---------- Phase 2 clinician dashboard ---------- */
+.cnav { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 16px; }
+.cnav .btn, .clinic .btn { min-height: 44px; font-size: 16px; padding: 8px 14px; }
+.clinic { font-size: 16px; }
+.clinic h1 { font-size: 26px; } .clinic h2 { font-size: 22px; } .clinic h3 { font-size: 18px; } .clinic h4 { font-size: 16px; margin: 12px 0 4px; }
+.clinic .big { font-size: 18px; }
+.cgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.ccard { text-align: left; border: 2px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); padding: 14px; font: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 4px; min-height: 72px; }
+.ccard strong { font-size: 17px; } .ccard span { color: var(--ink2); font-size: 14px; }
+.ccard:hover { border-color: var(--accent); }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 4px 16px; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 4px 12px; }
+.clinic .field { margin: 6px 0; } .clinic .field label { font-size: 15px; }
+.clinic input[type=text], .clinic input[type=date], .clinic input[type=password], .clinic select, .clinic textarea { min-height: 40px; font-size: 16px; padding: 6px 10px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); width: 100%; font-family: inherit; }
+.clinic table.data input, .clinic table.data select { min-height: 36px; }
+.checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 4px 12px; }
+.check, .radio { display: flex; gap: 8px; align-items: center; min-height: 36px; }
+.check input, .radio input { width: 20px; height: 20px; }
+fieldset { border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; margin: 10px 0; } legend { font-weight: 700; padding: 0 6px; }
+.err { color: var(--bad); font-weight: 600; margin: 2px 0; } .flag { color: var(--warm); font-weight: 600; margin: 2px 0; }
+.summarybox { background: var(--surface2); border-radius: 10px; padding: 8px 12px; margin: 8px 0; } .summarybox p { margin: 2px 0; }
+.wsteps { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; list-style: none; margin: 6px 0 14px; counter-reset: s; }
+.wsteps li { counter-increment: s; font-size: 13px; padding: 4px 10px; border-radius: 999px; border: 1.5px solid var(--line); }
+.wsteps li::before { content: counter(s) ". "; } .wsteps li.on { border-color: var(--accent); background: var(--accent-soft); font-weight: 700; } .wsteps li.done { border-color: var(--good); }
+.wnav { margin-top: 16px; }
+.linkbtn { background: none; border: none; color: var(--accent); text-decoration: underline; font: inherit; cursor: pointer; padding: 2px 0; text-align: left; }
+.code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 30px; font-weight: 800; letter-spacing: .08em; }
+.pill { display: inline-block; border-radius: 999px; padding: 1px 10px; font-size: 13px; font-weight: 700; border: 1.5px solid currentColor; }
+.chartbox svg { max-width: 100%; height: auto; }

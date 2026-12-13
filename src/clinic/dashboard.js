@@ -13,25 +13,26 @@ let KEY = null, DATA = null, TAB = 'participants';
 const fmtDate = ms => (ms ? new Date(ms).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
 const DAY = 864e5;
 
-export async function renderClinic(app, { go, dev }) {
+export async function renderClinic(app, { go, dev, embedded = false, key = null }) {
+  if (key && !KEY) { KEY = key; DATA = await sync.clinicLoad(key); }
   clear(app);
-  const main = h('main', { id: 'main', class: 'clinic' });
+  const main = h(embedded ? 'div' : 'main', embedded ? { class: 'clinic' } : { id: 'main', class: 'clinic' });
   app.appendChild(main);
   main.append(h('h1', { text: 'Clinician view' }), dev ? banner('Development preview with the mock backend and synthetic records. Organiser key for the mock: DEMO-ORGANISER', 'warn') : null);
   if (!KEY) {
     const inp = h('input', { type: 'password', id: 'okey', autocomplete: 'off' });
     const err = h('p', { class: 'hint', role: 'alert' });
-    const submit = async () => { err.textContent = 'Loading…'; try { const r = await sync.clinicLoad(inp.value.trim()); if (!r.ok) { err.textContent = 'That organiser key was not accepted.'; return; } KEY = inp.value.trim(); DATA = r; renderClinic(app, { go, dev }); } catch (e) { err.textContent = 'Could not reach the clinic server.'; } };
+    const submit = async () => { err.textContent = 'Loading…'; try { const r = await sync.clinicLoad(inp.value.trim()); if (!r.ok) { err.textContent = 'That organiser key was not accepted.'; return; } KEY = inp.value.trim(); DATA = r; renderClinic(app, { go, dev, embedded }); } catch (e) { err.textContent = 'Could not reach the clinic server.'; } };
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
     main.append(h('div', { class: 'field' }, [h('label', { for: 'okey', text: 'Organiser key' }), inp]), err, btn('Open', submit, { kind: 'primary' }), btn('Back to the app', () => go('#/home'), { kind: 'ghost' }));
     return;
   }
   const tabs = [['participants', 'Participants'], ['metrics', 'Activity metrics'], ['codes', 'Clinic codes & plans'], ['export', 'Export']];
-  main.append(h('div', { class: 'opt', role: 'tablist' }, tabs.map(([id, l]) => btn(l, () => { TAB = id; renderClinic(app, { go, dev }); }, { kind: TAB === id ? 'primary' : 'secondary' }))),
-    btn('Reload data', async () => { DATA = await sync.clinicLoad(KEY); renderClinic(app, { go, dev }); }, { kind: 'ghost' }),
-    btn('Lock', () => { KEY = null; DATA = null; renderClinic(app, { go, dev }); }, { kind: 'ghost' }));
+  main.append(h('div', { class: 'opt', role: 'tablist' }, tabs.map(([id, l]) => btn(l, () => { TAB = id; renderClinic(app, { go, dev, embedded }); }, { kind: TAB === id ? 'primary' : 'secondary' }))),
+    btn('Reload data', async () => { DATA = await sync.clinicLoad(KEY); renderClinic(app, { go, dev, embedded }); }, { kind: 'ghost' }),
+    btn('Lock', () => { KEY = null; DATA = null; renderClinic(app, { go, dev, embedded }); }, { kind: 'ghost' }));
   const box = h('section'); main.appendChild(box);
-  ({ participants, metrics, codes, export: exporter })[TAB](box, () => renderClinic(app, { go, dev }));
+  ({ participants, metrics, codes, export: exporter })[TAB](box, () => renderClinic(app, { go, dev, embedded }));
 }
 
 function evByPid() { const m = {}; (DATA.events || []).forEach(e => { (m[e.pid] = m[e.pid] || []).push(e); }); return m; }
