@@ -15,13 +15,18 @@ import { field, text, num, date, select, checkbox, errorList } from './forms.js'
 import { TEMPLATES, DAY_TYPES, PROGRAMME_VERSION, defaultConfig, validateConfig, suggestTemplate, checkpoints, programmeWeek, phaseOf, addDays, isoLocal, dayPlan } from '../clinical/programme.js';
 import { dayRecords, summarise, ADHERENCE_VERSION } from '../clinical/adherence.js';
 import { DURATION_VERSION } from '../clinical/duration.js';
+import { weekUnder, segmentOn, plannedDay, LEDGER_VERSION } from '../clinical/ledger.js';
+import { allocationMonitor, DEFAULT_ALLOCATION, WEEKLY_VERSION } from '../clinical/weekly.js';
 import { reviewFlags, FLAGS_VERSION } from '../clinical/flags.js';
 import { ACTIVITY, DOMAIN_LABEL } from '../clinical/catalogue.js';
 import { byId } from '../games/registry.js';
 import * as X from './extensions.js';
 import * as C from './clinician.js';
 
-const todayIso = () => isoLocal(new Date());
+/* reference date: the participant-local calendar date of "today". In development it can be fixed (Programme settings),
+   so synthetic regression results never depend on the computer's date. */
+export const clinicToday = () => cs.setting('dev:referenceDate', null) || isoLocal(new Date());
+const todayIso = clinicToday;
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const plainClinical = pr => pr ? Object.assign({}, pr.data) : {};
 export const schedule = pid => cs.latest(pid, 'schedules');
@@ -38,10 +43,32 @@ export function afterPlanSave(W) {
 }
 export function deviceExtras(pid) {
   const s = schedule(pid); if (!s) return {};
+  const tl = timelineFor(pid);
   const c = s.data.config, minutes = approvedDuration(pid) ?? c.minutes;
-  const disc = cs.latest(pid, 'discontinuations');
   return { schedule: { daysPerWeek: c.daysPerWeek, minutesPerSession: minutes },
-    programme: { config: c, minutes, scheduleVersion: s.version, scheduleId: s.id, pauses: activePauses(pid), discontinuedOn: disc ? disc.data.date || null : null } };
+    programme: { config: c, minutes, scheduleVersion: s.version, scheduleId: s.id, pauses: activePauses(pid), discontinuedOn: tl ? tl.discontinuedOn : null, timeline: tl } };
+}
+/* the versioned programme timeline (ledger input): every approved programme version and schedule version with the date
+   from which it applies; clinician duration approvals with their effective dates; pauses with the date they were recorded */
+const actsOf = prog => prog.data.plan.activities.filter(a => a.eligible).map(a => ({ id: a.id, game: a.game, mode: a.mode, category: a.category, domains: a.domains, timed: a.timed, eligible: true, repeat: !!(prog.data.plan.prefs.repeatActivities || []).includes(a.id) }));
+const schedFrom = s => s.data.effectiveFrom || (s.version === 1 ? s.data.config.startDate : isoLocal(new Date(s.ts)));
+export function timelineFor(pid) {
+  const scheds = cs.list(pid, 'schedules'), progs = cs.list(pid, 'programmes').filter(p => p.data.state === 'approved');
+  if (!scheds.length || !progs.length) return null;
+  const startDate = scheds[scheds.length - 1].data.config.startDate;
+  const progFrom = p => p.data.effectiveFrom || isoLocal(new Date(p.data.approvedAt || p.ts));
+  const clamp = d => (d < startDate ? startDate : d);
+  const points = [...new Set([startDate, ...scheds.map(x => clamp(schedFrom(x))), ...progs.map(x => clamp(progFrom(x)))])].sort();
+  const latestBy = (list, from, pt) => { let r = null; for (const x of list) if (clamp(from(x)) <= pt) r = x; return r || list[0]; };
+  const segments = [];
+  for (const pt of points) {
+    const sc = latestBy(scheds, schedFrom, pt), pr = latestBy(progs, progFrom, pt), last = segments[segments.length - 1];
+    if (last && last.scheduleVersion === sc.version && last.programmeVersion === pr.version) continue;
+    segments.push({ from: pt, programmeVersion: pr.version, scheduleVersion: sc.version, config: sc.data.config, activities: actsOf(pr), allocation: pr.data.plan.prefs.budget || DEFAULT_ALLOCATION, minutes: sc.data.config.minutes, source: `programme v${pr.version} / schedule v${sc.version}` });
+  }
+  const durations = cs.list(pid, 'durationTransitions').filter(t => t.data.applied && t.data.clinicianApproved).map(t => ({ from: t.data.effectiveFrom || addDays(isoLocal(new Date(t.ts)), 1), minutes: t.data.to, scheduleVersion: t.data.scheduleVersion ?? null, source: 'clinician' }));
+  const disc = cs.latest(pid, 'discontinuations');
+  return { pid, startDate, segments, durations, pauses: activePauses(pid).map(p => Object.assign({}, p)), discontinuedOn: disc ? disc.data.date || null : null };
 }
 async function resend(pid) { const c = cs.latest(pid, 'codes'); if (c) await X.issueCode(pid, C.KEY()); }
 
@@ -50,9 +77,12 @@ const cache = new Map();
 function syntheticEvents(pid) {
   const sid = cs.setting('synthetic:' + pid, null), s = schedule(pid); if (!sid || !s) return null;
   const key = pid + s.id + todayIso() + cs.list(pid, 'pauses').length;
-  if (!cache.has(key)) { const sp = SYNTHETIC_PATIENTS.find(p => p.id === sid); cache.set(key, sp ? simulate(sp, { start: s.data.config.startDate, weeks: 60, config: s.data.config, untilDate: addDays(todayIso(), -1), pauses: activePauses(pid) }).events : []); }
+  if (!cache.has(key)) { const sp = SYNTHETIC_PATIENTS.find(p => p.id === sid); const r = sp ? simulate(sp, { start: s.data.config.startDate, weeks: 60, config: s.data.config, untilDate: addDays(todayIso(), -1), pauses: activePauses(pid) }) : null; cache.set(key, r ? r.events : []); simTimelines.set(pid, r ? r.timeline : null); }
   return cache.get(key);
 }
+const simTimelines = new Map();
+/* the timeline the participant's ledger was built from (synthetic simulations carry their own) */
+export const ledgerTimeline = pid => (cs.setting('synthetic:' + pid, null) && simTimelines.get(pid)) || timelineFor(pid);
 export async function participantEvents(pid) {
   const se = syntheticEvents(pid); if (se) return { events: se, source: 'synthetic simulation (deterministic, not stored)' };
   const code = cs.latest(pid, 'codes'); if (!code) return { events: [], source: 'no access code issued' };
@@ -94,7 +124,7 @@ export function flagsFor(pid, events, lg) {
   const reviews = new Set(cs.list(pid, 'reviews').map(r => r.data.checkpoint));
   const st = cs.latest(pid, 'status'), sch = !X.approvedProgramme(pid) && st && /NO_ELIGIBLE/.test(st.data.reason || '') ? 'NO_ELIGIBLE_ACTIVITY' : 'OK';
   const cps = lg ? checkpoints(lg.config).map(c => Object.assign({}, c, { done: reviews.has(c.key) })).filter(c => c.date >= addDays(todayIso(), -56)) : [];
-  const f = reviewFlags({ today: todayIso(), events, days: lg ? lg.days : {}, profile: prof && prof.data, resolutions: res && res.data, assessments: cs.list(pid, 'assessments'), approvals: apps, checkpoints: cps, scheduleStatus: sch });
+  const f = reviewFlags({ today: todayIso(), programmeStart: lg ? lg.config.startDate : null, events, days: lg ? lg.days : {}, profile: prof && prof.data, resolutions: res && res.data, assessments: cs.list(pid, 'assessments'), approvals: apps, checkpoints: cps, scheduleStatus: sch });
   if (lg && lg.schedule.data.state === 'proposed') f.push({ code: 'schedule_unconfirmed', message: 'Programme schedule (frequency and minutes) is a proposed template awaiting clinician confirmation.', version: FLAGS_VERSION });
   for (const d of (lg ? lg.durations : []).filter(d => d.clinicianReviewRequested)) if (!cs.list(pid, 'durationTransitions').some(t => t.data.eventId === d.eid)) f.push({ code: 'duration_review', message: `Week ${d.week}: duration rule ${d.rule} (${d.action}) — ${d.reasons[0]}`, eventId: d.eid, version: FLAGS_VERSION });
   return f;
@@ -162,7 +192,11 @@ function renderAdherence(box, pid, events, source) {
       ['Clinician-approved priorities', pri], ['Current frequency', `${c.daysPerWeek} days a week (${c.preferredDays.map(d => DAYS[d]).join(', ')}), ${c.sessionsPerDay} session(s) a day`],
       ['Current duration', `${lg.currentMinutes} minutes a day (template ${TEMPLATES[c.template].label}; ceiling ${c.ceiling})`],
       ['Programme adherence (cumulative)', pct(lg.cumulative.weeklyAdherence)], ['Cumulative prescribed / completed minutes', `${lg.cumulative.prescribedMinutes} / ${lg.cumulative.completedPrescribedMinutes}`],
-      ['Optional practice (separate)', `${lg.cumulative.optionalMinutes} minutes`], ['Fatigue days / frustration days', `${lg.cumulative.fatigueDays} / ${lg.cumulative.frustrationDays}`],
+      ['Optional practice (separate)', `${lg.cumulative.optionalMinutes} minutes`],
+      ['Revised-plan adherence (participant same-day choices, daily caps)', pct(lg.cumulative.revisedAdherence)],
+      ['Raw prescribed training (uncapped)', `${lg.cumulative.rawPrescribedMinutes} minutes — independent ${lg.cumulative.independentMinutes}, caregiver-assisted ${lg.cumulative.assistedMinutes}, guided ${lg.cumulative.guidedMinutes}`],
+      ['Total engagement (prescribed + optional)', `${lg.cumulative.totalEngagementMinutes} minutes`],
+      ['Scheduled days without any device data (unverified) / with device data but no prescribed training', `${lg.cumulative.unverifiedDays} / ${lg.cumulative.confirmedNonParticipationDays}`], ['Fatigue days / frustration days', `${lg.cumulative.fatigueDays} / ${lg.cumulative.frustrationDays}`],
       ['Caregiver-assisted / independent sessions', `${lg.cumulative.caregiverAssistedSessions} / ${lg.cumulative.independentSessions}`],
       ['Clinician-approved pauses', activePauses(pid).map(p => `${p.from}–${p.to || 'open'} (${p.reason})`).join('; ')],
       ['Programme modifications', `${cs.list(pid, 'programmes').length} programme version(s), ${cs.list(pid, 'schedules').length} schedule version(s), ${cs.list(pid, 'durationTransitions').length} clinician duration decision(s)`]])]));
@@ -171,6 +205,9 @@ function renderAdherence(box, pid, events, source) {
   box.append(card([h('h3', { text: 'Weekly adherence (prescribed training only)' }), h('p', { class: 'small note', text: 'Weekly adherence = Σ min(completed prescribed minutes, scheduled minutes) ÷ Σ scheduled minutes. N/A when nothing was scheduled (e.g. an approved pause). Optional practice is reported separately and never raises adherence.' }),
     h('div', { class: 'tablewrap' }, [h('table', { class: 'data small' }, [h('tr', null, ['Week', 'Phase', 'Scheduled days', 'Completed days', 'Prescribed min', 'Completed min', 'Adherence', 'Optional min', 'Session completion', 'Early stops', 'Fatigue days', 'Assisted', 'Paused days', 'Rest by choice'].map(x => h('th', { scope: 'col', text: x }))),
       ...W.slice().reverse().map(w => h('tr', null, [w.week, w.phase, w.scheduledDays, w.completedDays, w.prescribedMinutes, w.completedPrescribedMinutes, pct(w.weeklyAdherence), w.optionalMinutes, w.sessionCompletionPct == null ? '—' : w.sessionCompletionPct + ' %', w.earlyStops, w.fatigueDays, w.caregiverAssistedSessions, w.pausedDays, w.restByChoiceDays].map(v => h('td', { text: String(v) }))))])])]));
+  /* this week's schedule and the rolling four-week allocation monitor (from the schedule ledger) */
+  const tl = ledgerTimeline(pid);
+  if (tl) box.append(weekScheduleCard(tl, lg.week, todayIso()), allocationCard(tl, lg.week, events));
   /* the eight charts */
   const wl = W.map(w => 'W' + w.week);
   const acts = Object.keys(lg.perf).sort(), lacts = Object.keys(lg.level).sort();
@@ -210,13 +247,18 @@ export function programmeExtra(body, pid) {
   const mins = num(c.minutes, { 'data-sched': 'minutes' }), floor = num(c.floor), ceil = num(c.ceiling), spd = select([1, 2, 3, 4].map(n => [n, String(n)]), c.sessionsPerDay);
   const seventh = select([['optional_light', 'Optional light activity'], ['rest', 'Rest']], c.seventhDay), dtype = select(Object.entries(DAY_TYPES).map(([k, v]) => [k, `${v.label} (${v.range.join('–')} min)`]), c.dayType);
   const mdays = num(c.maintenance.daysPerWeek), mmin = num(c.maintenance.minutes ?? ''), weeks = num(c.plannedWeeks), who = text('', { 'aria-label': 'Clinician initials' }), err = h('div');
+  /* a revision applies from a stated date; earlier dates keep the schedule that was in force then (never rewritten) */
+  const started = s && s.data.state === 'confirmed' && todayIso() >= c.startDate, eff = date(started ? addDays(todayIso(), 1) : '');
   tpl.addEventListener('change', () => { const T = TEMPLATES[tpl.value]; mins.value = T.initial[0]; ceil.value = T.ceiling; floor.value = Math.min(5, T.initial[0]); });
   const save = async () => {
     const pref = dayBoxes.map((b, i) => b.input.checked ? i : -1).filter(i => i >= 0);
     const cfg = Object.assign({}, c, { template: tpl.value, startDate: start.value, daysPerWeek: +dpw.value, preferredDays: pref, minutes: +mins.value, floor: +floor.value, ceiling: +ceil.value, sessionsPerDay: +spd.value, seventhDay: seventh.value, dayType: dtype.value, plannedWeeks: +weeks.value || 24, maintenance: { daysPerWeek: +mdays.value || Math.min(+dpw.value, 5), minutes: mmin.value ? +mmin.value : null }, target: TEMPLATES[tpl.value].target });
     const e = validateConfig(cfg); if (!who.value.trim()) e.push('Clinician initials are required');
+    const effectiveFrom = started ? eff.value : null;
+    if (started && (!effectiveFrom || effectiveFrom <= todayIso())) e.push('A revision of a running programme applies from tomorrow or later (earlier days keep their original schedule)');
     clear(err); if (e.length) { err.append(errorList(e.map(m => ({ message: m })), [])); return; }
-    cs.append(pid, 'schedules', 'schedule', { state: 'confirmed', confirmedBy: who.value.trim(), config: cfg, reason: s ? 'schedule revised' : 'schedule confirmed' }, { algorithmVersion: PROGRAMME_VERSION, supersedes: s ? s.id : null });
+    if (started) cfg.startDate = c.startDate;   // the programme start cannot move once it has begun
+    cs.append(pid, 'schedules', 'schedule', { state: 'confirmed', confirmedBy: who.value.trim(), config: cfg, effectiveFrom: effectiveFrom || cfg.startDate, reason: s ? 'schedule revised' : 'schedule confirmed' }, { algorithmVersion: PROGRAMME_VERSION, supersedes: s ? s.id : null });
     await resend(pid); C.openParticipant(pid, 'programme');
   };
   body.append(card([h('h3', { text: `Programme schedule ${s ? `v${s.version} (${s.data.state}${s.data.confirmedBy ? ', ' + s.data.confirmedBy : ''})` : '(not yet set)'}` }),
@@ -224,7 +266,7 @@ export function programmeExtra(body, pid) {
     h('div', { class: 'grid3' }, [field('Starting template', tpl), field('Programme start date', start), field('Scheduled days per week', dpw), field('Daily minutes', mins), field('Minimum minutes', floor), field('Maximum minutes (ceiling)', ceil), field('Sessions per day (split)', spd), field('Training-day type', dtype), field('Seventh day', seventh), field('Planned weeks', weeks), field('Maintenance days per week', mdays), field('Maintenance minutes (blank = same)', mmin)]),
     h('fieldset', { class: 'checks' }, [h('legend', { text: 'Preferred training days' }), ...dayBoxes.map(b => b.el)]),
     h('p', { class: 'small note', text: 'Frequency is changed only here, by a clinician. The duration engine may suggest small changes (2–5 minutes, not in consecutive weeks) that the participant must agree to; changes above 5 minutes or more than 10 minutes above the starting duration need your approval below.' }),
-    field('Clinician initials', who), err, btn(s && s.data.state === 'confirmed' ? 'Save schedule as a new version' : 'Confirm schedule', save, { kind: 'primary', id: 'savesched' })]));
+    started ? field('Revision applies from', eff) : null, field('Clinician initials', who), err, btn(s && s.data.state === 'confirmed' ? 'Save schedule as a new version' : 'Confirm schedule', save, { kind: 'primary', id: 'savesched' })]));
   /* pauses */
   const pf = date(todayIso()), pt = date(''), pr = text('', { 'aria-label': 'Reason for pause' }), perr = h('p', { class: 'err' });
   body.append(card([h('h3', { text: 'Clinician-approved pauses' }), activePauses(pid).length ? h('ul', null, activePauses(pid).map(p => h('li', { text: `${p.from} to ${p.to || '(open)'} — ${p.reason}` }))) : h('p', { class: 'note', text: 'No pauses.' }),
@@ -236,7 +278,7 @@ export function programmeExtra(body, pid) {
     const pend = events.filter(e => e.type === 'duration_review' && e.clinicianReviewRequested && !cs.list(pid, 'durationTransitions').some(t => t.data.eventId === e.eid)).slice(-5);
     if (!pend.length) return;
     box.append(card([h('h3', { text: 'Duration reviews waiting for you' }), ...pend.map(e => h('div', { class: 'summarybox' }, [h('p', { text: `Week ${e.week}, rule ${e.rule}: ${e.action}. ${(e.reasons || []).join(' ')}` }),
-      e.action === 'increase' ? btn(`Approve ${e.recommended} minutes a day`, async () => { cs.append(pid, 'durationTransitions', 'duration_transition', { eventId: e.eid, week: e.week, rule: e.rule, action: e.action, from: e.from, to: e.recommended, applied: true, clinicianApproved: true, participantAgreementRequired: true }, { algorithmVersion: DURATION_VERSION }); await resend(pid); C.openParticipant(pid, 'programme'); }, { kind: 'secondary' }) : null,
+      e.action === 'increase' ? btn(`Approve ${e.recommended} minutes a day`, async () => { cs.append(pid, 'durationTransitions', 'duration_transition', { eventId: e.eid, week: e.week, rule: e.rule, action: e.action, from: e.from, to: e.recommended, applied: true, clinicianApproved: true, participantAgreementRequired: true, effectiveFrom: addDays(todayIso(), 1), scheduleVersion: schedule(pid).version }, { algorithmVersion: DURATION_VERSION }); await resend(pid); C.openParticipant(pid, 'programme'); }, { kind: 'secondary' }) : null,
       btn('Acknowledge — no change', () => { cs.append(pid, 'durationTransitions', 'duration_transition', { eventId: e.eid, week: e.week, rule: e.rule, action: e.action, from: e.from, to: e.from, applied: false, clinicianApproved: false, note: 'acknowledged' }, { algorithmVersion: DURATION_VERSION }); C.openParticipant(pid, 'programme'); }, { kind: 'ghost' })]))]));
   });
 }
@@ -316,6 +358,30 @@ export function settingsExtra(box) {
     h('p', { class: 'small note', text: 'Engineering parameters for clinician review, not validated prescriptions. The clinician confirms or changes the schedule for each participant.' })]));
   if (backendMode() !== 'mock') return;
   const out = h('p', { role: 'status' });
+  const rd = date(cs.setting('dev:referenceDate', '') || '');
+  box.append(card([h('h3', { text: 'Development: reference date' }), h('p', { class: 'small note', text: 'Fixes "today" for the clinician dashboard and the synthetic patients, so results do not depend on the computer date. Leave empty to use the real date.' }),
+    field('Reference date', rd), btn('Save reference date', () => { cs.setSetting('dev:referenceDate', rd.value || null); flagCache = null; cache.clear(); out.textContent = rd.value ? `Reference date set to ${rd.value}.` : 'Using the real date.'; }, { kind: 'secondary', id: 'saverefdate' })]));
   box.append(card([h('h3', { text: 'Development: synthetic patients A–T' }), h('p', { class: 'small note', text: 'Loads 20 invented patients through the same pipeline (profile, suggestion, approval, schedule starting 15 weeks ago). Their device data is simulated deterministically when viewed and is never stored. Never use with real data.' }),
     btn('Load synthetic patients', () => { const m = seedSynthetic(); flagCache = null; out.textContent = `Loaded ${m.length} synthetic patients.`; }, { kind: 'secondary' }), out]));
+}
+
+/* ---------- weekly schedule and allocation monitor (10.5) ---------- */
+const CAT_LABEL = { primary: 'Primary', secondary: 'Secondary', maintenance: 'Maintenance', functional: 'Functional' };
+function weekScheduleCard(tl, week, today) {
+  const w = Math.max(1, week), start = addDays(tl.startDate, (w - 1) * 7);
+  const days = Array.from({ length: 7 }, (_, i) => plannedDay(tl, addDays(start, i)));
+  return card([h('h3', { text: `This programme week (week ${w}) — planned schedule` }), h('p', { class: 'small note', text: `Generated once for the whole week (${WEEKLY_VERSION}, ${LEDGER_VERSION}); each day's blocks sum exactly to the prescribed seconds.` }),
+    h('div', { class: 'tablewrap' }, [h('table', { class: 'data small', id: 'weekschedule' }, [h('tr', null, ['Date', 'Planned', 'Activities (category, seconds)'].map(x => h('th', { scope: 'col', text: x }))),
+      ...days.map(d => h('tr', { class: d.date === today ? 'today' : '' }, [h('td', { text: d.date + (d.date === today ? ' (today)' : '') }), h('td', { text: d.scheduled ? `${d.plannedSeconds / 60} min` : d.paused ? 'paused' : 'rest' }),
+        h('td', { text: (d.blocks || []).map(b => `${b.activity}${b.part ? '/' + b.part : ''} (${b.category}, ${b.seconds}s)`).join(' · ') || '—' })]))])])]);
+}
+function allocationCard(tl, week, events) {
+  const done = {}; for (const e of events) if (e.type === 'session_end' && e.pathway === 'prescribed' && e.blockRef) done[e.blockRef] = (done[e.blockRef] || 0) + (((e.time && (e.time.activeMs || 0) + (e.time.guidedMs || 0)) || 0) / 1000);
+  const last = Math.max(0, week - 1), first = Math.max(1, last - 3), plans = [];
+  for (let w = first; w <= last; w++) { const ws = addDays(tl.startDate, (w - 1) * 7); plans.push(weekUnder(tl, segmentOn(tl, ws), w)); }
+  const rows = plans.length ? allocationMonitor(plans, done) : [];
+  return card([h('h3', { text: `Allocation monitor — completed weeks ${plans.length ? first + '–' + last : '(none yet)'}` }),
+    h('p', { class: 'small note', text: 'Category percentages (default 40/25/15/20) are provisional research parameters. Targets are calculated on the weekly budget; any residual caused by block lengths is carried into the next week and shown here.' }),
+    rows.length ? h('div', { class: 'tablewrap' }, [h('table', { class: 'data small', id: 'allocmonitor' }, [h('tr', null, ['Category', 'Intended %', 'Target s', 'Scheduled s', 'Completed s', 'Scheduled %', 'Completed %', 'Difference (s / points)', 'Reasons for deviation'].map(x => h('th', { scope: 'col', text: x }))),
+      ...rows.map(r => h('tr', null, [CAT_LABEL[r.category] || r.category, r.intendedPct, r.targetSeconds, r.scheduledSeconds, r.completedSeconds, r.scheduledPct ?? '—', r.completedPct ?? '—', `${r.differenceSeconds} / ${r.differencePctPoints ?? '—'}`, r.reasons.join('; ') || '—'].map(v => h('td', { text: String(v) }))))])]) : h('p', { class: 'note', text: 'No completed programme week yet.' })]);
 }

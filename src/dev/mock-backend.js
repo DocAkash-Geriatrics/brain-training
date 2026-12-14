@@ -25,7 +25,18 @@ export async function lookupCode(code) {
   const p = db().plans[code];
   if (!p) return { ok: false, error: 'unknown' };
   if (p.active === false) return { ok: false, error: 'inactive' };
-  const { label, scores, ...pub } = p; return { ok: true, plan: pub };   // label and test scores never go to the device
+  const { label, scores, ...pub } = p;   // label and test scores never go to the device
+  /* 10.5: earlier programme decisions recorded by any device using this code, so a new device (or one whose storage was
+     cleared) reconstructs the same history. A production server must provide the same (see BACKEND_CONTRACT.md). */
+  if (pub.programme) {
+    const ids = new Set(Object.values(db().participants).filter(x => x.code === code).map(x => x.id));
+    const evs = db().events.filter(e => ids.has(e.pid));
+    const durations = evs.filter(e => e.type === 'duration_review' && e.applied && e.effectiveFrom).map(e => ({ from: e.effectiveFrom, minutes: e.to, scheduleVersion: e.scheduleVersion, source: 'participant' }));
+    const history = evs.filter(e => e.type === 'duration_review').map(e => ({ week: e.week, action: e.action, applied: !!e.applied }));
+    const reviewedWeek = history.reduce((m, h) => Math.max(m, h.week || 0), 0);
+    pub.deviceState = { durations, history, reviewedWeek };
+  }
+  return { ok: true, plan: pub };
 }
 export async function receive(body) {
   await delay();

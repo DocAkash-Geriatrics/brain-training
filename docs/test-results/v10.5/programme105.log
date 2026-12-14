@@ -1,0 +1,9 @@
+PASS 10.5 daily progress (English): counter, remaining time, continue or come back later, lists, split sessions, no duplicate credit 
+PASS 10.5 daily progress (Hindi): natural Hindi counter and continue question 
+PASS 10.5 daily variety, weekly schedule display (participant and clinician) and fatigue adjustment across days 4/5/3
+PASS 10.5 long-term absence and return: 120 days back-filled once each, no duplicates after refresh 
+PASS 10.5 week 24 → week 25 maintenance transition 
+PASS 10.5 offline with a Phase 2 programme: practice offline, reconnect, events delivered once 
+PASS 10.5 combined (MoCA + CANTAB) and general (function-based) pathways register and run a programme 
+PASS 10.5 clinical programme screens at 320, 360, 390, 430, 768, 1024 and 1280 px: no horizontal overflow 
+PROGRAMME105 PASSED 8 of 8

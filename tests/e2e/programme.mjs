@@ -120,7 +120,10 @@ await t('10.4 session coordinator: learning block then delayed retrieval of the 
 });
 await t('10.4 clinician longitudinal dashboard: synthetic patients, 8 charts, weekly adherence, flags, follow-up, reports, exports', async () => {
   const p = await newPage(b, { width: 1280, height: 900 }); await p.evaluate(() => { location.hash = '#/clinic'; }); await clinicLogin(p);
-  await p.getByRole('button', { name: 'Programme settings' }).first().click(); await p.getByRole('button', { name: 'Load synthetic patients' }).click(); await p.waitForSelector('text=Loaded 20 synthetic patients');
+  await p.getByRole('button', { name: 'Programme settings' }).first().click();
+  /* fixed reference date: the synthetic regression never depends on the computer's date (10.5 §6) */
+  await fieldByLabel(p, 'Reference date').fill('2026-12-14'); await p.click('#saverefdate'); await p.waitForSelector('text=Reference date set to 2026-12-14');
+  await p.getByRole('button', { name: 'Load synthetic patients' }).click(); await p.waitForSelector('text=Loaded 20 synthetic patients');
   assert(await p.isVisible('text=Starting-duration templates (provisional)'), 'templates shown');
   await p.getByRole('button', { name: 'Existing participants' }).first().click();
   await p.locator('tr', { hasText: 'SYN-B' }).getByRole('button', { name: 'Open' }).click(); await p.getByRole('button', { name: 'Adherence and tolerance' }).click();

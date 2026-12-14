@@ -7,6 +7,7 @@ import { btn, card, ICON } from '../ui/components.js';
 import { byId } from '../games/registry.js';
 import { READINESS } from '../clinical/daily.js';
 import * as PD from './programme-device.js';
+import { plannedDay } from '../clinical/ledger.js';
 
 const navRow = go => h('nav', { class: 'nav', 'aria-label': T('More', 'और') }, [
   btn(T('Other activities', 'दूसरी गतिविधियाँ'), () => go('#/activities'), { kind: 'secondary', icon: ICON.grid }),
@@ -60,24 +61,58 @@ export function programmeHome({ me, screen, go, rerender }) {
       h('div', { class: 'choices col' }, [btn(T('Finish for today', 'आज के लिए बस'), () => { screen([hello, card([h('p', { class: 'big', text: T('Thank you. See you next time!', 'धन्यवाद। फिर मिलेंगे!') })], 'hero'), btn(T('Back to home', 'होम पर वापस'), () => rerender(), { kind: 'ghost' })]); }, { kind: 'primary', big: true }),
         btn(T('Optional enjoyable practice', 'वैकल्पिक मज़ेदार अभ्यास'), () => go('#/activities'), { kind: 'secondary', big: true }),
         btn(T('Review my routine', 'मेरी दिनचर्या देखें'), () => go('#/routine'), { kind: 'secondary', big: true })])], 'hero'),
+      card([progressLine(t.progress), dayLists(t)]), optionalLine(t.progress),
       t.optionalMinutesToday >= 30 ? h('p', { class: 'note', text: T('You have practised a lot today. Remember to take breaks and rest your eyes.', 'आज आपने काफ़ी अभ्यास किया है। बीच-बीच में आराम करना और आँखों को आराम देना याद रखें।') }) : null,
       card([weekView(t)])]);
     speech.say(T('You have completed today\'s planned activities.', 'आपने आज की नियोजित गतिविधियाँ पूरी कर ली हैं।'));
     return;
   }
-  const b = t.next, g = byId(b.game), remaining = Math.max(1, Math.round((p.blocks || []).filter(x => !t.done.includes(x.ref)).reduce((a, x) => a + x.minutes, 0)));
+  const b = t.next, g = byId(b.game), pr = t.progress;
   const part = b.part === 'retrieve' ? T('Now let us see what you remember from earlier.', 'अब देखते हैं कि पहले का क्या याद है।') : T('Let us practise: {d}.', 'आइए अभ्यास करें: {d}।', { d: L(g.domain).toLowerCase() });
   const start = () => { PD.startBlock(me, Object.assign({ game: b.game, mode: b.mode }, b), t.iso); go(`#/play/${b.game}/${b.mode}` + (b.part ? '/' + b.part : '')); };
-  const shorter = () => { const opts = [5, 10].filter(m => m < p.revisedMinutes); if (!opts.length) opts.push(Math.max(3, Math.floor(p.revisedMinutes / 2)));
+  const shorter = () => { const opts = [5, 10].filter(m => m * 60 < p.revisedSeconds); if (!opts.length) opts.push(Math.max(3, Math.floor(p.revisedSeconds / 120)));
     screen([...head, card([h('h2', { text: T('How long would you like to practise today?', 'आज आप कितनी देर अभ्यास करना चाहेंगे?') }), h('div', { class: 'choices col' }, [...opts.map(m => btn(T('About {n} minutes', 'लगभग {n} मिनट', { n: m }), () => { PD.setShorter(me, m); rerender(); }, { kind: 'primary', big: true })), btn(T('Back', 'पीछे'), () => rerender(), { kind: 'ghost' })])], 'hero')]); };
-  screen([...head, card([h('h2', { text: t.done.length ? T('Next activity', 'अगली गतिविधि') : T('Today\'s suggested activity', 'आज की सुझाई गई गतिविधि') }),
-    h('div', { class: 'actrow', style: { border: 'none', padding: 0, background: 'transparent', cursor: 'default' } }, [h('div', { class: 'art', html: g.art() }), h('div', null, [h('strong', { class: 'actname', text: L(g.name).toUpperCase() }), h('span', { text: part })])]),
-    h('p', { class: 'big', text: T('About {n} minutes today.', 'आज लगभग {n} मिनट।', { n: remaining }) }),
-    btn(T('START MY ACTIVITY', 'मेरी गतिविधि शुरू करें'), start, { kind: 'primary', big: true, icon: ICON.play, id: 'startmine' }),
-    p.revisedMinutes > 5 ? btn(T('I would like a shorter session', 'मुझे छोटा सत्र चाहिए'), shorter, { kind: 'secondary', id: 'shorter' }) : null,
-    t.done.length ? h('p', { class: 'note', text: T('{a} of {b} parts done today. You can stop and come back later today.', 'आज {b} में से {a} हिस्से पूरे। चाहें तो रुककर आज बाद में फिर आ सकते हैं।', { a: t.done.length, b: p.blocks.length }) }) : null], 'hero'),
-    card([weekView(t)]), navRow(go)]);
-  speech.say(greeting() + ', ' + me.nickname + '. ' + weekLabel(t) + '. ' + T('Today\'s suggested activity is {g}.', 'आज की सुझाई गई गतिविधि है {g}।', { g: L(g.name) }));
+  const started = t.done.length > 0 || pr.rawPrescribedSeconds >= 30;
+  /* split sessions: which short part of the day the next activity belongs to */
+  const sess = p.sessions && p.sessions.length > 1 ? p.sessions.findIndex(sx => sx.includes(b.ref)) + 1 : 0;
+  const later = () => screen([hello, card([h('h2', { text: T('See you later today', 'आज बाद में मिलते हैं') }), progressLine(pr),
+    h('p', { class: 'big', text: T('Your progress is saved. When you come back, you will continue from the next activity.', 'आपकी प्रगति सहेज ली गई है। लौटने पर आप अगली गतिविधि से आगे बढ़ेंगे।') }),
+    btn(T('Back to home', 'होम पर वापस'), () => rerender(), { kind: 'ghost' })], 'hero')]);
+  screen([...head,
+    started ? card([progressLine(pr), h('p', { class: 'big', id: 'continueq', text: T('Would you like to continue or come back later?', 'क्या आप जारी रखना चाहेंगे या बाद में आएँगे?') })], 'progresscard') : null,
+    card([h('h2', { text: started ? T('Next activity', 'अगली गतिविधि') : T('Today\'s suggested activity', 'आज की सुझाई गई गतिविधि') }),
+      sess ? h('p', { class: 'weeklabel', text: T('Part {a} of {b} for today', 'आज का भाग {a} / {b}', { a: sess, b: p.sessions.length }) }) : null,
+      h('div', { class: 'actrow', style: { border: 'none', padding: 0, background: 'transparent', cursor: 'default' } }, [h('div', { class: 'art', html: g.art() }), h('div', null, [h('strong', { class: 'actname', text: L(g.name).toUpperCase() }), h('span', { text: part })])]),
+      started ? null : h('p', { class: 'big', id: 'todaymins', text: T('About {n} minutes today.', 'आज लगभग {n} मिनट।', { n: Math.max(1, Math.round(pr.targetSeconds / 60)) }) }),
+      btn(started ? T('CONTINUE MY ACTIVITIES', 'मेरी गतिविधियाँ जारी रखें') : T('START MY ACTIVITY', 'मेरी गतिविधि शुरू करें'), start, { kind: 'primary', big: true, icon: ICON.play, id: 'startmine' }),
+      started ? btn(T('Come back later', 'बाद में आऊँगा'), later, { kind: 'secondary', id: 'later' }) : null,
+      !started && p.revisedSeconds > 300 ? btn(T('I would like a shorter session', 'मुझे छोटा सत्र चाहिए'), shorter, { kind: 'secondary', id: 'shorter' }) : null], 'hero'),
+    card([dayLists(t)]),
+    optionalLine(pr), card([weekView(t)]), navRow(go)]);
+  speech.say(greeting() + ', ' + me.nickname + '. ' + (started ? progressText(pr) : weekLabel(t) + '. ' + T('Today\'s suggested activity is {g}.', 'आज की सुझाई गई गतिविधि है {g}।', { g: L(g.name) })));
+}
+/* "5 of 15 minutes completed today." / "10 minutes remaining." */
+const mins = s => Math.floor(s / 60);
+function progressText(pr) {
+  const done = Math.min(mins(pr.creditedSeconds), mins(pr.targetSeconds)), total = Math.round(pr.targetSeconds / 60), left = Math.max(0, total - done);
+  return T('{a} of {b} minutes completed today.', 'आज {b} में से {a} मिनट पूरे हुए।', { a: done, b: total }) + ' ' + (left ? T('{n} minutes remaining.', '{n} मिनट बाकी हैं।', { n: left }) : '');
+}
+function progressLine(pr) {
+  const total = Math.max(1, pr.targetSeconds), frac = Math.min(1, pr.creditedSeconds / total);
+  return h('div', { class: 'dayprogress' }, [h('p', { class: 'big', id: 'progresstext', text: progressText(pr) }),
+    h('div', { class: 'pbar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': Math.round(total / 60), 'aria-valuenow': Math.min(mins(pr.creditedSeconds), Math.round(total / 60)), 'aria-label': T('Minutes completed today', 'आज पूरे हुए मिनट') }, [h('i', { style: { width: Math.round(frac * 100) + '%' } })])]);
+}
+function optionalLine(pr) {
+  if (pr.optionalSeconds < 60) return null;
+  return h('p', { class: 'note', id: 'optionaltoday', text: T('Optional practice today: {n} minutes (extra, not part of your plan).', 'आज का वैकल्पिक अभ्यास: {n} मिनट (अतिरिक्त, आपकी योजना का हिस्सा नहीं)।', { n: mins(pr.optionalSeconds) }) });
+}
+const blockName = b => { const g = byId(b.game), m = g && g.modes.find(x => x.id === b.mode); return (g ? L(g.name) : b.game) + (m ? ' — ' + L(m.name) : '') + (b.part === 'learn' ? T(' (learning)', ' (सीखना)') : b.part === 'retrieve' ? T(' (remembering later)', ' (बाद में याद करना)') : ''); };
+function dayLists(t) {
+  const p = t.prescription, done = p.blocks.filter(b => t.done.includes(b.ref)), left = p.blocks.filter(b => !t.done.includes(b.ref));
+  return h('div', { class: 'daylists' }, [
+    h('h3', { text: T('Today\'s activities', 'आज की गतिविधियाँ') }),
+    done.length ? h('ul', { class: 'donelist', 'aria-label': T('Completed', 'पूरी हुईं') }, done.map(b => h('li', { text: '✓ ' + blockName(b) }))) : null,
+    left.length ? h('ul', { class: 'leftlist', 'aria-label': T('Still to do', 'अभी बाकी') }, left.map(b => h('li', { text: '○ ' + blockName(b) + ' · ' + T('about {n} min', 'लगभग {n} मिनट', { n: Math.max(1, Math.round(b.seconds / 60)) }) }))) : null]);
 }
 /* "Review my routine": the plan in plain words */
 export function routinePage({ me, screen, go }) {
@@ -86,7 +121,17 @@ export function routinePage({ me, screen, go }) {
   screen([h('h1', { text: T('My routine', 'मेरी दिनचर्या') }),
     card([h('p', { class: 'big', text: T('About {m} minutes a day, on these days:', 'रोज़ लगभग {m} मिनट, इन दिनों:', { m: mins }) }), h('ul', { class: 'big' }, c.preferredDays.map(d => h('li', { text: names[d] }))),
       c.sessionsPerDay > 1 ? h('p', { text: T('You can split the time into {n} short sessions during the day.', 'आप यह समय दिन में {n} छोटे हिस्सों में बाँट सकते हैं।', { n: c.sessionsPerDay }) }) : h('p', { text: T('You can stop and come back later the same day.', 'आप रुककर उसी दिन बाद में फिर आ सकते हैं।') })]),
+    weekPlanCard(me),
     card([h('h2', { text: T('Your activities', 'आपकी गतिविधियाँ') }), h('ul', null, games.map(g => h('li', { text: L(g.name) + ' — ' + L(g.domain) })))]),
     h('p', { class: 'note', text: T('Your clinic chose these with you. Please talk to your clinic if you would like changes.', 'आपके क्लिनिक ने ये आपके साथ चुनी हैं। बदलाव चाहें तो क्लिनिक से बात करें।') }),
     btn(T('Back to home', 'होम पर वापस'), () => go('#/home'), { kind: 'primary', big: true })]);
+}
+/* this programme week, day by day (the same weekly plan the home screen uses) */
+function weekPlanCard(me) {
+  const t = PD.today(me), tl = PD.timeline(me), loc = lang() === 'hi' ? 'hi-IN' : 'en-IN';
+  return card([h('h2', { text: T('This week', 'इस सप्ताह') }), h('ul', { class: 'weekplan', id: 'weekplan' }, t.days.map(d => {
+    const q = plannedDay(tl, d.date), label = new Date(d.date + 'T12:00:00').toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'short' });
+    const what = !q.scheduled ? (q.paused ? T('paused', 'रुका हुआ') : T('rest day', 'आराम का दिन')) : T('about {n} minutes', 'लगभग {n} मिनट', { n: Math.round(q.plannedSeconds / 60) }) + ': ' + [...new Set(q.blocks.map(b => { const g = byId(b.game), m = g && g.modes.find(x => x.id === b.mode); return m ? L(m.name) : b.activity; }))].join(', ');
+    return h('li', { class: d.today ? 'today' : '' }, [h('strong', { text: label + (d.today ? ' — ' + T('today', 'आज') : '') }), h('span', { text: ' · ' + what })]);
+  }))]);
 }

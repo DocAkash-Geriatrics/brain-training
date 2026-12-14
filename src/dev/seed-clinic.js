@@ -32,7 +32,7 @@ export function seedSynthetic({ now = Date.now(), dayMinutes = [15, 15, 15, 15, 
     const ok = weekSchedule(plan, { pid, dayMinutes: draft.data.dayMinutes }).status !== NO_ELIGIBLE;
     const status = !ok ? 'awaiting_review' : sp.clinical.supervision === 'direct' || sp.clinical.supervision === 'present' ? 'caregiver_required' : sp.clinical.supportedOnly ? 'approved_supported' : 'approved_independent';
     if (ok) { const ap = cs.append(pid, 'programmes', 'programme', Object.assign({}, draft.data, { state: 'approved', approvedBy: 'SYN', approvedAt: now }), { algorithmVersion: ALLOCATION_VERSION, supersedes: draft.id }); cs.append(pid, 'approvals', 'approval', { status, approvedBy: 'SYN', programmeId: ap.id, programmeVersion: ap.version }); }
-    const template = suggestTemplate(sp.clinical), startDate = addDays(isoLocal(new Date(now)), -7 * SYNTHETIC_WEEKS_AGO);
+    const template = suggestTemplate(sp.clinical), startDate = addDays(cs.setting('dev:referenceDate', null) || isoLocal(new Date(now)), -7 * SYNTHETIC_WEEKS_AGO);
     cs.append(pid, 'schedules', 'schedule', { state: 'confirmed', confirmedBy: 'SYN', config: defaultConfig({ startDate, template, clinical: sp.clinical }), reason: 'synthetic baseline schedule' });
     cs.append(pid, 'goals', 'goal', { goalId: 'g1', text: 'Remember the weekly medicine routine without reminders', status: 'not_started' });
     cs.append(pid, 'goals', 'goal', { goalId: 'g2', text: 'Keep track of household money for the week', status: 'not_started' });

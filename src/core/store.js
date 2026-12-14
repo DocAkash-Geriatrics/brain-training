@@ -50,7 +50,10 @@ export function saveProfile(p) { set(k(p.id, 'profile'), p); const a = accounts(
 export function events(id = currentId()) { return id ? get(k(id, 'events'), []) : []; }
 export function appendEvents(list, id = currentId()) {
   if (!id || !list.length) return;
-  const all = events(id).concat(list);
+  const cur = events(id), have = new Set(cur.map(e => e.eid));
+  list = list.filter(e => { if (have.has(e.eid)) return false; have.add(e.eid); return true; });   // deterministic ids (e.g. ledger days) are never stored twice
+  if (!list.length) return;
+  const all = cur.concat(list);
   set(k(id, 'events'), all.length > 20000 ? all.slice(-20000) : all);
   set(k(id, 'outbox'), get(k(id, 'outbox'), []).concat(list.map(e => e.eid)));
 }

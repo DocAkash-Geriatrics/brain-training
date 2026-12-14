@@ -1,0 +1,16 @@
+== America/Los_Angeles
+# tests 148
+# pass 148
+# fail 0
+== Asia/Kolkata
+# tests 148
+# pass 148
+# fail 0
+== Pacific/Kiritimati
+# tests 148
+# pass 148
+# fail 0
+== Europe/London
+# tests 148
+# pass 148
+# fail 0

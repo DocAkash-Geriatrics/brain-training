@@ -232,3 +232,13 @@ fieldset { border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px
 .hbt { height: 12px; background: var(--surface2, #eee); border-radius: 3px; overflow: hidden; }
 .hbt i { display: block; height: 100%; }
 .hbv { color: var(--ink2); white-space: nowrap; }
+/* 10.5 daily progress */
+.dayprogress { display: grid; gap: 8px; }
+.pbar { height: 14px; border-radius: 7px; background: var(--surface2, #e8ece9); overflow: hidden; }
+.pbar i { display: block; height: 100%; background: var(--accent); border-radius: 7px; }
+.daylists ul { list-style: none; padding: 0; margin: 4px 0 8px; display: grid; gap: 6px; font-size: 1.05em; }
+.daylists .donelist li { color: var(--ink2); }
+.weekplan { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.weekplan li { overflow-wrap: anywhere; }
+.weekplan li.today strong { color: var(--accent); }
+tr.today td { font-weight: 600; }

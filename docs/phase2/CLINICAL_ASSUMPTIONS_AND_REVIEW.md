@@ -38,3 +38,24 @@ Brain Training Studio is a cognitive-exercise tool. It does **not** diagnose, cl
 7. Decide the checkpoint schedule and which assessments are repeated at weeks 12 and 24.
 8. Ethics: consent wording for longitudinal research use; withdrawal and deletion.
 9. Decide whether the participant-facing duration question ("Would you like to try about N minutes a day?") is acceptable, or whether every change should go through the clinician.
+
+## D. 10.5 — remaining technical limitations
+- **Block granularity.** Blocks are about 4 minutes and indivisible, so short programmes (e.g. 5 min × 3 days = 12 blocks in 4 weeks) cannot match 40/25/15/20 exactly. The best possible deviation (half a block's share, up to about 4 points) is disclosed in the allocation monitor and carried forward rather than hidden.
+- **Small activity sets** repeat by necessity: a single eligible activity, functional-only programmes, supported-only participants (synthetic L). Such repeats and identical days are labelled `limited_eligible_activities`.
+- **Weekly plans are reconstructed, not stored.** They are deterministic from the versioned timeline, and the device's ledger events record what was actually prescribed. Changing the algorithm version would change reconstructions of unrecorded days, so algorithm versions must never be edited in place.
+- **Pauses recorded retrospectively** apply to the dates they cover, including unrecorded past days (recorded as paused).
+- **Device-local same-day choices** (readiness, shorter session) are lost with local storage. They remain in events already sent; adherence keeps the planned denominator.
+- **Simultaneous use of two devices** on the same day is merged by event id but not reconciled; the counter on each device shows only that device's activity.
+- **Development mock only.** Device history on lookup, event de-duplication and the reference date run in the development mock. See BACKEND_CONTRACT.md, "10.5 — capabilities that require a future production backend".
+- **Offline testing** covers the browser's offline mode with the in-page mock server. Real network failures (timeouts, partial delivery) need testing against the production server.
+- **Screen widths** 320–1280 px were tested for horizontal overflow and basic layout. Accessibility with assistive technology and with older users has not been evaluated.
+
+## E. Outstanding clinical validation requirements
+No part of the system is clinically validated. Before any clinical or research use with patients, the following are needed:
+1. **Expert review** of the domain linkages (MoCA sections and CANTAB measures to domains), the strength hypotheses and the activity catalogue's domain tags.
+2. **Justification or replacement** of the provisional parameters: allocation 40/25/15/20; starting-duration templates; duration rules A–H thresholds; the 90 % completed-day rule; the 40 % and 30-point engagement thresholds; the 4-observed-day minimum; the learning/retrieval split rule and interval categories.
+3. **Usability testing** with older adults (SCI/SCD, MCI and mild dementia, with and without caregivers) in English and Hindi, including the readiness check, progress counter, split sessions and the duration question.
+4. **Feasibility study** of adherence, tolerance and fatigue under the 24-week schedule, with predefined criteria for changing frequency or duration.
+5. **Psychometric work** before any game-performance measure is used as an outcome: reliability, practice effects, alternate forms, and floor and ceiling effects.
+6. **Ethics approval and consent** covering longitudinal data use, the participant-facing duration question, withdrawal and deletion.
+7. **Independent security, privacy and regulatory review** of the production backend before real patient data is used.

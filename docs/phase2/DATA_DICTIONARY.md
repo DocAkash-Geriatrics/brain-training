@@ -1,4 +1,4 @@
-# Phase 2 data dictionary (additions to `docs/DATA_DICTIONARY.md`)
+# Phase 2 data dictionary (additions to `docs/DATA_DICTIONARY.md`; updated for 10.5.0-dev)
 
 Phase 2 data lives in two separate places:
 - **Clinic-side records** hold clinical profile, assessments, profiles, plans, approvals, schedules and reviews. They never reach the participant's device.
@@ -145,3 +145,68 @@ JSON:
 - per-participant weekly table (CSV)
 
 Pseudonymous IDs only.
+
+## 7. 10.5 additions and changes
+
+### 7.1 Programme timeline (device plan `programme.timeline`, clinic `timelineFor`)
+`{pid, startDate, segments[], durations[], pauses[], discontinuedOn}`
+
+| Part | Fields |
+|---|---|
+| segment | `from` (local date it applies from), `programmeVersion`, `scheduleVersion`, `config` (schedule), `activities[{id, game, mode, category, domains, timed, repeat}]`, `allocation{primary, secondary, maintenance, functional}`, `minutes`, `source` |
+| duration | `from`, `minutes`, `scheduleVersion`, `source` (clinician / participant) |
+| pause | `from`, `to`, `reason` |
+
+### 7.2 Clinic records
+- `schedules.data.effectiveFrom` (new): the date from which a schedule version applies. A revision of a running programme must apply from tomorrow or later.
+- `durationTransitions.data` gains `effectiveFrom` and `scheduleVersion`.
+- Clinic setting `dev:referenceDate` (development only): the fixed "today".
+
+### 7.3 Device
+`bts10:<id>:programme` (schema `prog-state-2`):
+
+| Field | Meaning |
+|---|---|
+| `ledgerThrough` | last date written to the ledger |
+| `readiness{date}` | readiness answer per date |
+| `shorter{date}` | shorter-session choice per date |
+| `durations[]` | participant-agreed changes: `from`, `minutes`, `scheduleVersion` |
+| `history[]` | duration decisions |
+| `reviewedWeek` | last programme week reviewed |
+| `pendingQuestion` | duration question awaiting an answer |
+
+- `bts10:<id>:activeBlock` gains `seconds`.
+- Plan field `deviceState{durations, history, reviewedWeek}` is returned by the server on code lookup, from earlier device events, so a new device or one whose storage was cleared reconstructs the same history.
+
+### 7.4 Events
+
+| Event | 10.5 fields |
+|---|---|
+| `prescription` | `eid` = `rx|<clinic pid>|<date>` (deterministic); `plannedSeconds` (integer); `plannedMinutes` = plannedSeconds / 60; `scheduleVersion`, `segmentFrom`, `ledgerVersion`, `weeklyVersion`; `blocks[{ref, activity, category, part, role, seconds, repeatReason}]`; `backfilled` (true for days the app was not opened) |
+| `prescription_revised` | `revisedSeconds`, `revisedMinutes`, `reason`, `source` (participant / clinician) |
+| `shorter_session_request` | `seconds` |
+| `duration_review` | `effectiveFrom` (date an agreed change applies), `scheduleVersion` |
+
+**`repeatReason` values:** `limited_eligible_activities`, `limited_eligible_activities_today`, `spaced_retrieval`, `clinician_directed_repetition`, `variety_tradeoff`.
+
+**`role` values:** `introductory`, `learning`, `delayed_retrieval`, `learning_immediate_recall`, or the block's category.
+
+### 7.5 Weekly plan (`sched-2.0`, reproducible; not stored)
+- `weekSeconds`
+- `days[{date, scheduled, seconds, blocks[{ref, activity, game, mode, category, domains, seconds, part, role, originalSeconds, repeatReason}]}]`
+- `allocation{requested, effective, targetSeconds, goalSeconds, assignedSeconds, residualSeconds, redistributedFrom, carryIn}`
+- `carryOut`, `history`
+
+### 7.6 Adherence summary (`adh-2.0`; all earlier fields kept)
+| Group | Fields |
+|---|---|
+| Seconds | `prescribedSeconds`, `completedPrescribedSeconds`, `revisedSeconds` |
+| Adherence | `originalAdherence` (= `weeklyAdherence`), `revisedAdherence` (= `adherenceVsRevised`, per-day caps), `verifiedDayAdherence` |
+| Raw exposure (minutes) | `rawPrescribedMinutes`, `independentMinutes`, `assistedMinutes`, `guidedMinutes`, `totalEngagementMinutes`, `breakMinutes`, `idleMinutes` |
+| Day status | `unverifiedDays`, `confirmedNonParticipationDays` |
+
+### 7.7 Allocation monitor rows
+`category`, `intendedPct`, `targetSeconds`, `scheduledSeconds`, `completedSeconds`, `scheduledPct`, `completedPct`, `differenceSeconds`, `differencePctPoints`, `reasons[]`
+
+### 7.8 Engagement notification
+`windows[{from, to, adherence, scheduledDays, pausedDays, evaluable, reason}]`

@@ -313,7 +313,7 @@ async function play(gid, mid, partIn) {
   let pathway = 'free', part = null, blockRef = null, timeBudgetMs = null;
   if (PD.hasProgramme(me)) {
     const b = PD.takeActiveBlock(me, g.id, m.id, partIn || null);
-    if (b) { pathway = 'prescribed'; part = b.part; blockRef = b.ref; timeBudgetMs = b.minutes * 60000; } else pathway = 'optional';
+    if (b) { pathway = 'prescribed'; part = b.part; blockRef = b.ref; timeBudgetMs = (b.seconds ?? b.minutes * 60) * 1000; } else pathway = 'optional';
   }
   if (me.plan && me.plan.programme && !me.plan.programme.activities.some(a => a.id === g.id + ':' + m.id)) return go('#/activities', true);   // clinician exclusions are always respected
   playing = true; clear(app);
