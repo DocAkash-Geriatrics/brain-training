@@ -19,7 +19,7 @@ import { suggestion, DOMS, ALLOCATION_VERSION } from './clinic/allocation.js';
 import { weekSchedule } from './clinical/scheduler.js';
 import { renderClinician } from './clinic/clinician.js';
 import * as PD from './flow/programme-device.js';
-import { programmeHome, routinePage } from './flow/programme-home.js';
+import { programmeHome, routinePage, navRow } from './flow/programme-home.js';
 import * as mock from './dev/mock-backend.js';
 
 const app = document.getElementById('app');
@@ -57,6 +57,7 @@ function go(hash, replace = false) {
 
 /* ---------- router ---------- */
 async function route() {
+  settings.apply();   // 10.6: the interface option can arrive with the plan
   if (playing) return;
   const parts = (location.hash || '#/').slice(2).split('/');
   const r = parts[0] || '', me = store.profile();
@@ -266,8 +267,8 @@ function home() {
   const t = todayInfo(), resume = store.get(store.k(t.me.id, 'resume'), null);
   const rg = byId(resume && resume.game);
   const g = t.game, m = g ? (t.mode ? g.modes.find(x => x.id === t.mode) || g.modes[0] : g.modes[0]) : null;
-  if (!g && t.restDay) { screen([h('h1', { text: greeting() + ', ' + t.me.nickname }), card([h('h2', { text: T('Today is a planned rest day', 'आज आराम का दिन है') }), h('p', { class: 'big', text: T('Rest is part of the programme. If you like, you can do an optional activity.', 'आराम भी कार्यक्रम का हिस्सा है। चाहें तो कोई वैकल्पिक गतिविधि कर सकते हैं।') })], 'hero'),
-    h('nav', { class: 'nav' }, [btn(T('Optional activities', 'वैकल्पिक गतिविधियाँ'), () => go('#/activities'), { kind: 'secondary', icon: ICON.grid }), btn(T('My progress', 'मेरी प्रगति'), () => go('#/progress'), { kind: 'secondary', icon: ICON.chart }), btn(T('Help', 'मदद'), () => go('#/help'), { kind: 'secondary', icon: ICON.help }), btn(T('Settings', 'सेटिंग'), () => go('#/settings'), { kind: 'secondary', icon: ICON.gear })])]); return; }
+  if (!g && t.restDay) { screen([h('h1', { text: greeting() + ', ' + t.me.nickname }), card([h('h2', { text: T('Today is a planned rest day', 'आज आराम का दिन है') }), h('p', { class: 'big', text: T('Rest is part of the programme. If you like, you can do an optional activity.', 'आराम भी कार्यक्रम का हिस्सा है। मन हो तो अपनी पसंद की कोई गतिविधि कर सकते हैं।') })], 'hero'),
+    h('nav', { class: 'nav' }, [btn(T('Optional activities', 'अपनी पसंद की गतिविधियाँ'), () => go('#/activities'), { kind: 'secondary', icon: ICON.grid }), btn(T('My progress', 'मेरी प्रगति'), () => go('#/progress'), { kind: 'secondary', icon: ICON.chart }), btn(T('Help', 'मदद'), () => go('#/help'), { kind: 'secondary', icon: ICON.help }), btn(T('Settings', 'सेटिंग'), () => go('#/settings'), { kind: 'secondary', icon: ICON.gear })])]); return; }
   if (!g) { screen([h('h1', { text: greeting() + ', ' + t.me.nickname }), card([h('p', { class: 'big', text: T('Your clinic is preparing your activity plan. Please check with your clinic.', 'आपका क्लिनिक आपकी गतिविधि योजना तैयार कर रहा है। कृपया अपने क्लिनिक से बात करें।') })]), btn(T('Help', 'मदद'), () => go('#/help'), { kind: 'secondary', icon: ICON.help })]); return; }
   screen([
     h('h1', { text: greeting() + ', ' + t.me.nickname }),
@@ -277,15 +278,10 @@ function home() {
       btn(T('Start', 'शुरू करें'), () => go(`#/play/${g.id}/${m.id}`), { kind: 'primary', big: true, icon: ICON.play })], 'hero'),
     rg ? btn(T('Continue where I stopped: {g}', 'जहाँ रुका था वहीं से: {g}', { g: L(rg.name) }), () => go(`#/play/${rg.id}/${resume.mode}`), { kind: 'secondary', big: true }) : null,
     card([h('div', { class: 'ring' }, [h('span', { html: ring(t.todayMin, t.sch.minutesPerSession) }), h('div', null, [
-      h('p', { class: 'big', text: t.todayMin >= t.sch.minutesPerSession ? T('Today\'s practice is done. Well done!', 'आज का अभ्यास पूरा हुआ। शाबाश!') : T('Aim: about {m} minutes a day, {d} days a week.', 'लक्ष्य: दिन में लगभग {m} मिनट, हफ़्ते में {d} दिन।', { m: t.sch.minutesPerSession, d: t.sch.daysPerWeek }) }),
+      h('p', { class: 'big', text: t.todayMin >= t.sch.minutesPerSession ? T('Today\'s practice is done. Well done!', 'आज का अभ्यास पूरा हुआ। बहुत बढ़िया!') : T('Aim: about {m} minutes a day, {d} days a week.', 'लक्ष्य: दिन में लगभग {m} मिनट, हफ़्ते में {d} दिन।', { m: t.sch.minutesPerSession, d: t.sch.daysPerWeek }) }),
       h('p', { class: 'note', text: T('This week: {a} of {b} days. Missed days are fine — just carry on.', 'इस हफ़्ते: {b} में से {a} दिन। कोई दिन छूटे तो कोई बात नहीं — बस जारी रखें।', { a: t.daysDone, b: t.sch.daysPerWeek }) })])]),
       h('div', { class: 'week', 'aria-label': T('This week', 'यह हफ़्ता') }, t.week.map(w => h('div', { class: (w.done ? 'done' : '') + (w.today ? ' today' : ''), text: new Date(w.ms).toLocaleDateString(lang() === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'narrow' }) + (w.done ? ' ✓' : '') })))]),
-    h('nav', { class: 'nav', 'aria-label': T('More', 'और') }, [
-      btn(T('Other activities', 'दूसरी गतिविधियाँ'), () => go('#/activities'), { kind: 'secondary', icon: ICON.grid }),
-      btn(T('My progress', 'मेरी प्रगति'), () => go('#/progress'), { kind: 'secondary', icon: ICON.chart }),
-      btn(T('Help', 'मदद'), () => go('#/help'), { kind: 'secondary', icon: ICON.help }),
-      btn(T('Settings', 'सेटिंग'), () => go('#/settings'), { kind: 'secondary', icon: ICON.gear })
-    ]),
+    navRow(go),
     syncNote()
   ]);
   speech.say(greeting() + ', ' + t.me.nickname + '. ' + T('Today\'s suggested activity is {g}.', 'आज की सुझाई गई गतिविधि है {g}।', { g: L(g.name) }));
@@ -299,7 +295,7 @@ function syncNote() {
 /* ---------- activities ---------- */
 function activities() {
   const me = store.profile(), focus = new Set((me.plan && me.plan.focus) || []);
-  screen([h('h1', { text: PD.hasProgramme(me) ? T('Optional practice', 'वैकल्पिक अभ्यास') : T('All activities', 'सभी गतिविधियाँ') }), h('p', { class: 'note', text: PD.hasProgramme(me) ? T('These are optional and just for enjoyment. Your planned activities are on the home page.', 'ये वैकल्पिक हैं, बस आनंद के लिए। आपकी नियोजित गतिविधियाँ होम पेज पर हैं।') : T('You can play any activity, any time.', 'आप कोई भी गतिविधि, कभी भी खेल सकते हैं।') }),
+  screen([h('h1', { text: PD.hasProgramme(me) ? T('Optional practice', 'अपनी पसंद से अभ्यास') : T('All activities', 'सभी गतिविधियाँ') }), h('p', { class: 'note', text: PD.hasProgramme(me) ? T('These are optional and just for enjoyment. Your planned activities are on the home page.', 'ये आपकी पसंद पर हैं, बस आनंद के लिए। आज की योजना वाली गतिविधियाँ होम पेज पर हैं।') : T('You can play any activity, any time.', 'आप कोई भी गतिविधि, कभी भी खेल सकते हैं।') }),
     h('div', { class: 'actlist' }, GAMES.filter(g => !(me.plan && me.plan.programme) || me.plan.programme.activities.some(a => a.game === g.id)).flatMap(g => [
       h('h2', { class: 'acthead' }, [h('span', { text: L(g.name) }), (me.plan && me.plan.weights && me.plan.weights[g.id] >= 3) ? h('span', { class: 'tag', text: T('suggested for you', 'आपके लिए सुझाई') }) : null]),
       h('p', { class: 'note', text: L(g.domain) }),
@@ -330,13 +326,13 @@ function progress() {
   const evs = store.events(), byDay = practiceMsByDay(evs), sch = schedule();
   const days = Array.from({ length: 14 }, (_, i) => Date.now() - (13 - i) * DAY);
   const max = Math.max(sch.minutesPerSession, ...days.map(d => (byDay[isoDay(d)] || 0) / 60000));
-  const bars = days.map((d, i) => { const v = (byDay[isoDay(d)] || 0) / 60000, hgt = Math.round(120 * v / max); return `<g><rect x="${8 + i * 24}" y="${140 - hgt}" width="18" height="${hgt}" rx="3" fill="var(--accent)"/><text x="${17 + i * 24}" y="156" font-size="10" text-anchor="middle" fill="var(--ink2)">${new Date(d).getDate()}</text></g>`; }).join('');
+  const bars = days.map((d, i) => { const v = (byDay[isoDay(d)] || 0) / 60000, hgt = Math.round(120 * v / max); return `<g><rect x="${8 + i * 24}" y="${140 - hgt}" width="18" height="${hgt}" rx="3" fill="var(--accent)"/><text x="${17 + i * 24}" y="161" font-size="16" text-anchor="middle" fill="var(--ink2)">${new Date(d).getDate()}</text></g>`; }).join('');
   const tline = 140 - Math.round(120 * sch.minutesPerSession / max);
   const sessions = evs.filter(e => e.type === 'session_end').slice(-12).reverse();
   const legacy = evs.filter(e => e.type === 'legacy_session_v9').length;
   screen([h('h1', { text: T('My progress', 'मेरी प्रगति') }),
     card([h('h2', { text: T('Practice minutes — last 14 days', 'अभ्यास के मिनट — पिछले 14 दिन') }),
-      h('div', { class: 'tablewrap', html: `<svg width="352" height="164" viewBox="0 0 352 164" role="img" aria-label="${T('Bar chart of practice minutes per day', 'हर दिन के अभ्यास मिनटों का चार्ट')}">${bars}<line x1="4" x2="348" y1="${tline}" y2="${tline}" stroke="var(--warm)" stroke-dasharray="5 4" stroke-width="2"/></svg>` }),
+      h('div', { class: 'tablewrap', html: `<svg width="352" height="168" viewBox="0 0 352 168" role="img" aria-label="${T('Bar chart of practice minutes per day', 'हर दिन के अभ्यास मिनटों का चार्ट')}">${bars}<line x1="4" x2="348" y1="${tline}" y2="${tline}" stroke="var(--warm)" stroke-dasharray="5 4" stroke-width="2"/></svg>` }),
       h('p', { class: 'note', text: T('Dashed line: your daily aim of {m} minutes.', 'डैश वाली रेखा: आपका रोज़ का लक्ष्य {m} मिनट।', { m: sch.minutesPerSession }) })]),
     card([h('h2', { text: T('Recent activities', 'हाल की गतिविधियाँ') }), sessions.length ? h('ul', null, sessions.map(s => { const g = byId(s.game); return h('li', { text: dateLabel(s.ts, { day: 'numeric', month: 'short' }) + ' — ' + (g ? L(g.name) : s.game) + (s.completed ? ' ✓' : ' (' + T('saved part-way', 'बीच में सहेजा') + ')') }); })) : h('p', { text: T('No activities yet. Start with today\'s suggestion!', 'अभी कोई गतिविधि नहीं। आज के सुझाव से शुरू कीजिए!') }),
       legacy ? h('p', { class: 'note', text: T('{n} activities from the earlier version are kept in your records.', 'पिछले संस्करण की {n} गतिविधियाँ आपके रिकॉर्ड में रखी हैं।', { n: legacy }) }) : null]),
@@ -362,6 +358,9 @@ function settingsPage() {
   const theme = store.get('bts10:theme', 'light');
   screen([h('h1', { text: T('Settings', 'सेटिंग') }),
     row(T('Language', 'भाषा'), [btn((lang() === 'en' ? '✓ ' : '') + 'English', () => { setLang('en'); settingsPage(); }, { kind: lang() === 'en' ? 'primary' : 'secondary' }), btn((lang() === 'hi' ? '✓ ' : '') + 'हिंदी', () => { setLang('hi'); settingsPage(); }, { kind: lang() === 'hi' ? 'primary' : 'secondary' })]),
+    /* 10.6 interface option (the clinic's choice is the default; the participant or caregiver may change it here) */
+    row(T('How the screens look', 'स्क्रीन कैसी दिखे'), settings.UI_LEVELS.map(v => { const on = settings.uiLevel() === v, label = { standard: T('Standard', 'सामान्य'), simplified: T('Simpler', 'सरल'), supported: T('Step by step, with a helper', 'एक-एक कदम, सहायक के साथ') }[v];
+      return btn((on ? '✓ ' : '') + label, () => { const from = settings.uiLevel(); settings.update({ ui: v }); record(base('interface_changed', { from, to: v, by: 'device' })); settingsPage(); }, { kind: on ? 'primary' : 'secondary', id: 'ui-' + v }); })),
     row(T('Text size', 'अक्षर का आकार'), [[1, 'A'], [1.15, 'A+'], [1.3, 'A++'], [1.5, 'A+++']].map(([v, l]) => choice('textScale', v, l))),
     row(T('Spoken instructions', 'बोलकर निर्देश'), [choice('voice', true, T('On', 'चालू')), choice('voice', false, T('Off', 'बंद'))]),
     row(T('Speech speed', 'आवाज़ की गति'), [choice('slowSpeech', false, T('Normal', 'सामान्य')), choice('slowSpeech', true, T('Slower', 'धीमी'))]),

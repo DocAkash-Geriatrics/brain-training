@@ -17,7 +17,8 @@ import { eligibility, recommend, decideTransition, comprehensionStatus, INTERPRE
 
 const TEST = () => typeof window !== 'undefined' && !!window.__BTS_TEST__;
 
-export async function runActivity({ app, game, mode, onExit, clinicianOverride, startTier, pathway = 'free', part = null, blockRef = null, timeBudgetMs = null }) {
+export async function runActivity({ app, game, mode, onExit, clinicianOverride, startTier, pathway = 'free', part = null, blockRef = null, timeBudgetMs = null, uiLevel = null }) {
+  const UI = uiLevel || settings.uiLevel();   // 10.6 interface option: presentation only; scoring and difficulty rules are identical
   if (part) mode = Object.assign({}, mode, { blocks: 1, simple: part === 'retrieve', noDifficulty: true, part });   // coordinated learn / retrieve parts (spec §23)
   const steps = mode.steps;
   let stepIdx = difficulty.startingStep(game.id, mode.id, steps, { tier: startTier || 'supported', clinicianOverride });
@@ -31,20 +32,23 @@ export async function runActivity({ app, game, mode, onExit, clinicianOverride, 
   const title = h('h1', { class: 'gtitle', text: L(game.name) });
   const sub = h('p', { class: 'gsub', text: L(mode.name) });
   const lvlEl = h('p', { class: 'glevel', 'aria-live': 'polite' });
+  const durEl = timeBudgetMs ? h('p', { class: 'gdur', id: 'gdur', text: T('This activity: about {n} minutes', 'यह गतिविधि: लगभग {n} मिनट', { n: Math.max(1, Math.round(timeBudgetMs / 60000)) }) }) : null;
   const ctrl = h('div', { class: 'gctrl', role: 'toolbar', 'aria-label': T('Activity controls', 'गतिविधि के बटन') });
   const stage = h('div', { class: 'stage', id: 'stage' });
   const bar = h('div', { class: 'gbar' });
   const fbEl = h('p', { class: 'fb', 'aria-live': 'polite' });
-  const shell = h('main', { class: 'game', id: 'main' }, [h('header', { class: 'ghead' }, [h('div', { class: 'gtt' }, [title, sub, lvlEl]), ctrl]), bar, stage, fbEl]);
+  const shell = h('main', { class: 'game', id: 'main' }, [h('header', { class: 'ghead' }, [h('div', { class: 'gtt' }, [title, sub, durEl, lvlEl]), ctrl]), bar, stage, fbEl]);
   app.appendChild(shell);
   const intro = () => game.intro(mode, steps[stepIdx]);
   const ctlBtn = (label, icon, fn) => btn(label, fn, { kind: 'ghost', icon, aria: label });
-  ctrl.append(
-    ctlBtn(T('Home', 'होम'), ICON.home, () => leave()),
+  /* Standard: Home, Pause, Help, Repeat. Simplified: Pause, Help, Repeat (leaving is in Pause). Supported: Pause and Help only. */
+  ctrl.append(...[
+    UI === 'standard' ? ctlBtn(T('Home', 'होम'), ICON.home, () => leave()) : null,
     ctlBtn(T('Pause', 'रोकें'), ICON.pause, () => pauseOverlay()),
     ctlBtn(T('Help', 'मदद'), ICON.help, () => helpOverlay()),
-    ctlBtn(T('Repeat instructions', 'निर्देश दोबारा'), ICON.repeat, () => repeatOverlay())
-  );
+    UI !== 'supported' ? ctlBtn(T('Repeat instructions', 'निर्देश दोबारा'), ICON.repeat, () => repeatOverlay()) : null
+  ].filter(Boolean));
+  shell.dataset.ui = UI;
   async function overlay(fn) { clock.pause(); speech.stop(); try { await fn(); } finally { if (!clock.aborted) clock.resume(); } }
   function pauseOverlay() { return overlay(async () => {
     rec.event('pause', {});
@@ -155,13 +159,14 @@ export async function runActivity({ app, game, mode, onExit, clinicianOverride, 
     ctx.clearStage(); ctx.progress(0, '');
     stage.append(h('div', { class: 'intro' }, [h('div', { class: 'introart', html: game.art() }), h('h2', { text: T('What you will do', 'आप क्या करेंगे') }), ...it.lines.map(x => h('p', { class: 'big', text: x }))]));
     if (mode.notice) stage.appendChild(banner(L(mode.notice), 'warn'));
+    if (UI === 'supported') stage.appendChild(h('p', { class: 'helpertip', text: T('For the helper: read this aloud, then watch the example together. Let them choose the answers.', 'सहायक के लिए: यह पढ़कर सुनाइए, फिर उदाहरण साथ में देखिए। जवाब उन्हें ही चुनने दीजिए।') }));
     ctx.say(it.say);
     await ctx.next(mode.simple ? T('Start', 'शुरू करें') : T('Watch an example', 'उदाहरण देखें'));
     /* 2. Watch an example (simple, non-scored activities such as goal setting skip steps 2–4) */
     if (!mode.simple) await demo();
     /* 3. Try with guidance */
     clock.setPhase('guided');
-    for (let g = 0; g < (mode.simple ? 0 : (mode.guidedTrials ?? 2)); g++) { ctx.clearStage(); ctx.status(T('Practice with help — this does not count', 'मदद के साथ अभ्यास — यह गिना नहीं जाएगा')); await game.trial(ctx, mode, steps[stepIdx], { phase: 'guided', guided: true, index: g }); await ctx.wait(400); }
+    for (let g = 0; g < (mode.simple ? 0 : (mode.guidedTrials ?? 2) + (UI === 'supported' ? 1 : 0)); g++) { ctx.clearStage(); ctx.status(T('Practice with help — this does not count', 'मदद के साथ अभ्यास — यह गिना नहीं जाएगा')); await game.trial(ctx, mode, steps[stepIdx], { phase: 'guided', guided: true, index: g }); await ctx.wait(400); }
     /* 4. Show you understand */
     const understood = await comprehension();
     if (understood === 'skip') { stopReason = 'skipped_after_instructions'; throw new Aborted(); }
@@ -316,6 +321,7 @@ export async function runActivity({ app, game, mode, onExit, clinicianOverride, 
   /* returns {choice, feedback} — it never changes the level itself */
   async function breakDialog(dir) {
     clock.setPhase('break');
+    if (UI !== 'standard') return simpleBreakDialog();
     const note = dir > 0 ? T('Your answers suggest the next set could be a little more challenging.', 'आपके जवाबों के हिसाब से अगला सेट थोड़ा कठिन हो सकता है।') : dir < 0 ? T('The next set will be a little easier.', 'अगला सेट थोड़ा आसान होगा।') : T('The next set stays at the same level.', 'अगला सेट इसी स्तर पर रहेगा।');
     const choice = await dialog({ title: T('Would you like to continue or take a break?', 'जारी रखना चाहेंगे या थोड़ा आराम?'), body: note, options: [
       { label: T('Continue', 'जारी रखें'), value: 'go', kind: 'primary', icon: ICON.play }, { label: T('Take a short break', 'थोड़ा आराम'), value: 'break' }, { label: T('Make it easier', 'आसान करें'), value: 'easier' }, { label: T('Finish for today', 'आज के लिए बस'), value: 'stop' }, { label: T('Ask for help', 'मदद लें'), value: 'help' }, { label: T('I do not feel well', 'मेरी तबीयत ठीक नहीं'), value: 'unwell' }] });
@@ -327,7 +333,7 @@ export async function runActivity({ app, game, mode, onExit, clinicianOverride, 
     if (choice === 'help') await helpOverlay();
     let feedback = null;
     if (SESSION.checkInEveryBlock) {
-      const c = await dialog({ title: T('How are you feeling?', 'आप कैसा महसूस कर रहे हैं?'), body: T('This is optional.', 'यह वैकल्पिक है।'), options: [
+      const c = await dialog({ title: T('How are you feeling?', 'आप कैसा महसूस कर रहे हैं?'), body: T('This is optional.', 'चाहें तो जवाब दें।'), options: [
         { label: T('Comfortable', 'ठीक हूँ'), value: 'comfortable', kind: 'primary' }, { label: T('A little tired', 'थोड़ा थका हूँ'), value: 'tired' }, { label: T('Too difficult', 'बहुत कठिन है'), value: 'too_difficult' }, { label: T('Prefer to stop', 'रुकना चाहूँगा'), value: 'stop' }, { label: T('Skip', 'छोड़ें'), value: 'skip' }], dismissValue: 'skip' });
       rec.event('check_in', { response: c });
       feedback = c === 'skip' ? null : c;
@@ -335,6 +341,19 @@ export async function runActivity({ app, game, mode, onExit, clinicianOverride, 
     clock.setPhase('active');
     if (helpRequested === 'easier') { helpRequested = null; feedback = feedback === 'stop' ? 'stop' : 'too_difficult'; }
     return { choice: choice === 'go' ? null : choice, feedback };
+  }
+  /* 10.6 Simplified and Supported: one check-in instead of two consecutive dialogs. The values passed on are the same
+     as the Standard path (tired → break + 'tired'; too hard → 'too_difficult'; finish → 'stop'; unwell → immediate stop). */
+  async function simpleBreakDialog() {
+    const opts = [{ label: T('Continue', 'जारी रखें'), value: 'go', kind: 'primary', icon: ICON.play }, { label: T('I am a little tired — short rest', 'थोड़ा थक गया हूँ — थोड़ा आराम'), value: 'tired' },
+      UI === 'simplified' ? { label: T('This is too hard', 'यह बहुत कठिन है'), value: 'hard' } : null, { label: T('Finish for today', 'आज के लिए बस'), value: 'stop' }, { label: T('I do not feel well', 'मेरी तबीयत ठीक नहीं'), value: 'unwell' }].filter(Boolean);
+    const choice = await dialog({ title: T('How is it going?', 'कैसा चल रहा है?'), body: T('Choose what suits you now.', 'जो अभी ठीक लगे, वह चुनिए।'), options: opts, dismissValue: 'go' });
+    rec.event('block_choice', { choice, merged: true });
+    if (choice === 'unwell') { clock.setPhase('active'); stopReason = 'participant_unwell'; return { choice: 'stop', feedback: null }; }
+    if (choice === 'stop') { clock.setPhase('active'); return { choice: 'stop', feedback: null }; }
+    if (choice === 'tired') { rec.event('check_in', { response: 'tired', merged: true }); await takeBreak(); clock.setPhase('active'); return { choice: 'break', feedback: 'tired' }; }
+    if (choice === 'hard') { rec.event('check_in', { response: 'too_difficult', merged: true }); clock.setPhase('active'); participantAskedEasier = true; return { choice: null, feedback: 'too_difficult' }; }
+    clock.setPhase('active'); return { choice: null, feedback: null };
   }
   function announceNext(t) {
     const msg = t.final < t.from ? T('Next set: a little easier.', 'अगला सेट: थोड़ा आसान।') : t.final > t.from ? T('Next set: a little more challenging.', 'अगला सेट: थोड़ा कठिन।') : T('Next set: same level.', 'अगला सेट: वही स्तर।');
@@ -362,7 +381,7 @@ export async function runActivity({ app, game, mode, onExit, clinicianOverride, 
       h('h2', { text: done ? T('Activity complete', 'गतिविधि पूरी हुई') : T('Saved for today', 'आज के लिए सहेजा गया') }),
       ...lines.map(x => h('p', { class: 'big', text: x })),
       !done ? h('p', { text: T('You can continue another time.', 'आप फिर कभी आगे जारी रख सकते हैं।') }) : null,
-      h('div', { class: 'choices col' }, [btn(T('Go to Home', 'होम पर जाएँ'), () => onExit('home'), { kind: 'primary', big: true, icon: ICON.home }), btn(T('Choose another activity', 'दूसरी गतिविधि चुनें'), () => onExit('activities'), { kind: 'secondary' })])
+      h('div', { class: 'choices col' }, pathway === 'prescribed' || UI === 'supported' ? [btn(pathway === 'prescribed' ? T('Back to today\'s plan', 'आज की योजना पर लौटें') : T('Go to Home', 'होम पर जाएँ'), () => onExit('home'), { kind: 'primary', big: true, icon: ICON.home })] : [btn(T('Go to Home', 'होम पर जाएँ'), () => onExit('home'), { kind: 'primary', big: true, icon: ICON.home }), btn(T('Choose another activity', 'दूसरी गतिविधि चुनें'), () => onExit('activities'), { kind: 'secondary' })])
     ]));
     ctx.say(lines.join(' '));
     focusMain();

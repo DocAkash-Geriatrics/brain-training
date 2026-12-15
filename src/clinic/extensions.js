@@ -81,12 +81,17 @@ export function wizardPlanStep(body, W) {
   const redraw = () => { clear(wrap); drawPlan(wrap, W); };
   const tp = select([['permitted', 'Permitted'], ['gradual', 'Gradual (start untimed; limited time pressure)'], ['prohibited', 'Prohibited (no timed activities)']], pr.timePressure, { onChange: e => { pr.timePressure = e.target.value; recompute(W); redraw(); } });
   const cg = checkbox('Caregiver assistance during sessions', pr.caregiver); cg.input.addEventListener('change', e => { pr.caregiver = e.target.checked; });
+  /* 10.6 patient interface option: suggested from support needs only (independence, supervision, device familiarity, supported-only) */
+  const uiSug = suggestInterface(W.clinical || {}, pr);
+  if (!pr.interface) pr.interface = uiSug;
+  const ui = select([['standard', 'Standard — for independent users'], ['simplified', 'Simplified — less information, fewer choices'], ['supported', 'Supported — one action at a time, helper guidance']], pr.interface, { 'data-interface': '1', onChange: e => { pr.interface = e.target.value; } });
   const so = checkbox('Supported functional activities only', pr.supportedOnly); so.input.addEventListener('change', e => { pr.supportedOnly = e.target.checked; recompute(W); redraw(); });
   const rm = [['self', 'Self-check'], ['helper', 'Helper scores'], ['speak', 'Speaking (microphone)'], ['type', 'Typing']].map(([k, l]) => { const c = checkbox(l, pr.responseMethods.includes(k)); c.input.addEventListener('change', e => { pr.responseMethods = e.target.checked ? [...new Set([...pr.responseMethods, k])] : pr.responseMethods.filter(x => x !== k); }); return c.el; });
   const games = GAMES.map(g => { const c = checkbox(g.name[0], (pr.excludedGames || []).includes(g.id)); c.input.setAttribute('data-exclude-game', g.id); c.input.addEventListener('change', e => { pr.excludedGames = e.target.checked ? [...new Set([...(pr.excludedGames || []), g.id])] : pr.excludedGames.filter(x => x !== g.id); recompute(W); redraw(); }); return c.el; });
   const bud = SCHEDULED.map(k => { const t = num(pr.budget[k], { 'data-budget': k }); t.addEventListener('change', e => { pr.budget = Object.assign({}, pr.budget, { [k]: Number(e.target.value) || 0 }); redraw(); }); return field(CAT_LABEL[k] + ' %', t); });
   body.append(h('p', { text: 'An editable suggestion. Every activity shows why it was chosen. Nothing is active until you approve it in the next step.' }),
-    h('div', { class: 'grid2' }, [field('Time pressure', tp), h('div', null, [cg.el, so.el])]), h('fieldset', null, [h('legend', { text: 'Allowed response methods' }), h('div', { class: 'checks' }, rm)]),
+    h('div', { class: 'grid2' }, [field('Time pressure', tp), h('div', null, [cg.el, so.el])]),
+    h('div', { class: 'grid2' }, [field('Patient interface', ui), h('p', { class: 'small note', text: `Suggested from support needs: ${uiSug}. Never set from MoCA, CANTAB or a diagnosis. The participant or caregiver can also change it in the device settings.` })]), h('fieldset', null, [h('legend', { text: 'Allowed response methods' }), h('div', { class: 'checks' }, rm)]),
     h('fieldset', null, [h('legend', { text: 'Exclude whole games' }), h('div', { class: 'checks' }, games)]),
     h('fieldset', null, [h('legend', { text: 'Weekly time budget (provisional targets; must total 100)' }), h('div', { class: 'grid3' }, bud)]), wrap);
   redraw();
@@ -172,7 +177,7 @@ export function devicePlan(pid) {
   const out = Object.assign({ type: 'patient', label: cs.participant(pid).pseudonym, clinicalPid: pid, startTier: P.startTier, weights, levelOverride, levelBounds, active: true, paused: st && st.data.status === 'paused', supervision: st && st.data.status === 'caregiver_required' ? 'caregiver' : 'none',
     schedule: { daysPerWeek: prog.data.dayMinutes.filter(m => m > 0).length, minutesPerSession: Math.max(...prog.data.dayMinutes) },
     programme: { version: prog.version, programmeId: prog.id, approvedAt: prog.data.approvedAt, allocationVersion: P.allocationVersion, schedulerVersion: prog.data.schedulerVersion, dayMinutes: prog.data.dayMinutes, startTier: P.startTier,
-      activities: acts.map(a => ({ id: a.id, game: a.game, mode: a.mode, category: a.category, domains: a.domains, timed: a.timed, eligible: true })), prefs: { budget: P.prefs.budget, timePressure: P.prefs.timePressure, responseMethods: P.prefs.responseMethods, caregiver: P.prefs.caregiver } } });
+      activities: acts.map(a => ({ id: a.id, game: a.game, mode: a.mode, category: a.category, domains: a.domains, timed: a.timed, eligible: true })), prefs: { budget: P.prefs.budget, timePressure: P.prefs.timePressure, responseMethods: P.prefs.responseMethods, caregiver: P.prefs.caregiver, interface: P.prefs.interface || 'standard' } }, interface: P.prefs.interface || 'standard' });
   const x = L.deviceExtras ? L.deviceExtras(pid, prog) : {};   // 10.4: schedule configuration, current minutes, pauses
   if (x.programme) Object.assign(out.programme, x.programme);
   if (x.schedule) out.schedule = x.schedule;
@@ -233,3 +238,10 @@ export function exportsView(box) {
     btn('All clinical records (JSON)', () => download('bts-clinical.json', JSON.stringify(cs.db(), null, 1), 'application/json'), { kind: 'secondary' }));
 }
 export function settingsView(box) { if (L.settingsExtra) L.settingsExtra(box); }
+
+/* 10.6: interface suggestion from support needs only */
+export function suggestInterface(clinical = {}, prefs = {}) {
+  if (prefs.supportedOnly || clinical.supportedOnly || ['substantial_help', 'dependent'].includes(clinical.independence) || clinical.supervision === 'direct') return 'supported';
+  if (['some_help'].includes(clinical.independence) || clinical.supervision === 'present' || ['none', 'low'].includes(clinical.familiarity) || prefs.caregiver) return 'simplified';
+  return 'standard';
+}

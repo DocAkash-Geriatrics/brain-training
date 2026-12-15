@@ -1,7 +1,7 @@
 /* Central configuration. Everything clinical or numerical here is a PROVISIONAL engineering
    parameter for prototype testing; none of it is a validated cut-off (see docs/VALIDATION_ASSUMPTIONS.md). */
 
-export const APP_VERSION = '10.5.0-dev';
+export const APP_VERSION = '10.6.0-dev';
 export const DATA_SCHEMA = 10;
 
 /* Backend: 'mock' keeps everything in this browser with synthetic data and never contacts Google.

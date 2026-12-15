@@ -15,6 +15,8 @@ Publishing: Claude cannot push; each milestone is delivered as a zip of changed 
 - [x] 10.2.0-dev clinical assessment infrastructure (local commit 3031d59)
 - [x] 10.3.0-dev profiling and allocation (local commit 01cacd5)
 - [x] 10.4.0-dev adaptive daily training and 24-week programme
+- [x] 10.5.0-dev weekly scheduler and ledger (local commit b4ae1d0)
+- [x] 10.6.0-dev patient experience and accessibility audit
 
 ## Log
 - 13 Dec: branch created; audit of 10.1 complete (working copy identical to 06e5817).
@@ -25,3 +27,4 @@ Publishing: Claude cannot push; each milestone is delivered as a zip of changed 
 - 13 Dec: 10.4 code complete: programme.js, daily.js, duration.js, adherence.js, flags.js, programme-device.js, programme-home.js, longitudinal.js (full), simulator in src/dev. Fixed during testing: wrong toCsv import (clinic page failed to load); completed-days always 0 (now ≥ 90 % of planned); simulated duration decisions not visible; overlapping domain chart labels; two test-selector errors. Unit 122/122 in 4 timezones; programme e2e 5/5, clinician 8/8, scenarios 22/22 on the live copy. Docs: ALGORITHMS, DATA_DICTIONARY, BACKEND_CONTRACT, CLINICAL_ASSUMPTIONS_AND_REVIEW, SYNTHETIC_PATIENTS_AND_LOCAL_DEV, CHECKLIST, CHANGELOG. Snapshot /home/claude/snap104 on :8769; full regression logs /tmp/r104. Next: collect results, report, three upload zips.
 - 13 Dec: full regression on snap104 complete: unit 122/122, programme 5/5, clinician 8/8 (after identifier-regex test fix), scenarios 22/22, behaviour 9/9, all modes perfect/zero/mixed/Hindi 41/41 each. 10.3 zero/mixed 41/41. REPORT.md written. Ready for upload.
 - 14 Dec: 10.5 complete. Weekly scheduler sched-2.0, ledger, adh-2.0, flags-1.1, daily progress. Snapshot regression: unit 148/148 (+4 TZ), programme105 8/8, programme 5/5, clinician 8/8, scenarios 22/22, behaviour 9/9, all modes perfect/zero/mixed/Hindi 41/41. CSVs at 1,000 IDs.
+- 15 Dec: 10.6 patient-experience audit. Interfaces (standard/simplified/supported), home restructure, review environment (review.html), 41-mode capture (41/41, 0 errors), patient journey audit before/after (0 page errors; main action visible 80/90 vs 36/54), 10.5 repetition figure corrected. Unit 150/150 ×5 TZ. Snapshot /home/claude/snap106 on :8774; regression logs /tmp/reg106-*.log. Docs in docs/audit/.

@@ -14,6 +14,7 @@ export const isOffline = () => offline();
 const offline = () => (typeof navigator !== 'undefined' && navigator.onLine === false) || (typeof window !== 'undefined' && window.__BTS_OFFLINE__);
 
 export async function flush() {
+  { const pr = store.profile(); if (pr && pr.review) return (lastStatus = { ok: true, at: Date.now(), pending: 0, review: true }); }   // 10.6: the review environment's synthetic profile never sends anything
   const id = store.currentId(); if (!id) return lastStatus;
   const ids = store.get(store.k(id, 'outbox'), []); if (!ids.length) return (lastStatus = { ok: true, at: Date.now(), pending: 0 });
   if (offline()) return (lastStatus = { ok: false, at: Date.now(), pending: ids.length, error: 'offline' });

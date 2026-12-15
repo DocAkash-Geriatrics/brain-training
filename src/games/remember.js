@@ -122,7 +122,7 @@ async function learningCycle(ctx, modeId, step) {
     const pk = store.k(store.currentId(), 'pendingRecall');
     store.set(pk, { mode: modeId, seed, n: step.items, learnedAt: Date.now(), localDate: localDateOf(Date.now()), method, sid: ctx.rec.sid });
     ctx.rec.event('learning_stored', { mode: modeId, items: step.items });
-    ctx.clearStage(); ctx.stage.appendChild(h('p', { class: 'big', text: T('Well done. We will come back to these later today, after another activity.', 'शाबाश। किसी दूसरी गतिविधि के बाद आज हम इन पर लौटेंगे।') })); await ctx.next(T('OK', 'ठीक है'));
+    ctx.clearStage(); ctx.stage.appendChild(h('p', { class: 'big', text: T('Well done. We will come back to these later today, after another activity.', 'बहुत बढ़िया। किसी दूसरी गतिविधि के बाद आज हम इन पर लौटेंगे।') })); await ctx.next(T('OK', 'ठीक है'));
     return results.map(r => ({ correct: r.level === 'independent', chance: 0, unusable: r.independentStatus === 'recognition_failed', excludeReason: r.independentStatus === 'recognition_failed' ? 'recognition_failed' : null, caregiver: r.source === 'caregiver' || undefined }));
   }
   /* 5. in-between activity */

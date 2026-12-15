@@ -100,7 +100,7 @@ const game = {
     if (mode.kind === 'calendar') { const un = trials.filter(t => !t.calendarUsed), as = trials.filter(t => t.calendarUsed);
       clin.unaidedCorrect = sc.ok(un.filter(t => t.correct).length); clin.unaidedTrials = sc.ok(un.length); clin.calendarAssistedCorrect = sc.ok(as.filter(t => t.correct).length); clin.calendarAssistedTrials = sc.ok(as.length); }
     if (mode.kind === 'staysafe') clin.scenarioTypes = sc.ok([...new Set(trials.map(t => t.stimulusId))].join(','));
-    return { clinician: clin, patient: [T('You worked through {n} everyday tasks.', 'आपने {n} रोज़ के काम किए।', { n }), right ? T('{a} were fully right.', '{a} पूरे सही थे।', { a: right }) : T('These take practice — well done for trying.', 'इनमें अभ्यास लगता है — कोशिश के लिए शाबाश।')] };
+    return { clinician: clin, patient: [T('You worked through {n} everyday tasks.', 'आपने {n} रोज़ के काम किए।', { n }), right ? T('{a} were fully right.', '{a} पूरे सही थे।', { a: right }) : T('These take practice — well done for trying.', 'इनमें अभ्यास लगता है — आपने कोशिश की, यह अच्छी बात है।')] };
   }
 };
 export default game;

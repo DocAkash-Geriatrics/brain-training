@@ -1,0 +1,373 @@
+mode,state,width,text,ui,lang,overflowX,pageHeightRatio,primaryLabel,primaryVisible,primaryBottom,minTargetPx,smallTextElements,choicesOnScreen,words
+m1:gentle,instructions,390,1,standard,en,0,1,Watch an example,true,699,56,0,5,53
+m1:gentle,easiest_level,390,1,standard,en,0,1,Car,true,521,56,0,6,20
+m1:gentle,instructions,320,1,standard,en,0,1.42,Watch an example,true,630,56,0,5,53
+m1:gentle,easiest_level,320,1,standard,en,0,1,Car,true,521,56,0,6,20
+m1:standard,instructions,390,1,standard,en,0,1,Watch an example,true,699,56,0,5,53
+m1:standard,easiest_level,390,1,standard,en,0,1,Car,true,521,56,0,6,20
+m1:standard,instructions,320,1,standard,en,0,1.42,Watch an example,true,630,56,0,5,53
+m1:standard,easiest_level,320,1,standard,en,0,1,Car,true,521,56,0,6,20
+m1:tricky,instructions,390,1,standard,en,0,1.08,Watch an example,true,808,56,0,5,59
+m1:tricky,easiest_level,390,1,standard,en,0,1,Car,true,456,56,0,6,21
+m1:tricky,instructions,320,1,standard,en,0,1.48,Watch an example,true,630,56,0,5,59
+m1:tricky,easiest_level,320,1,standard,en,0,1,Car,true,456,56,0,6,21
+m2:names,instructions,390,1,standard,en,0,1,Watch an example,true,736,56,0,5,56
+m2:names,easiest_level,390,1,standard,en,0,1,"Say it aloud, then check it myself",true,395,56,0,8,47
+m2:names,instructions,320,1,standard,en,0,1.31,Watch an example,true,630,56,0,5,56
+m2:names,easiest_level,320,1,standard,en,0,1.25,A helper listens and marks it,true,426,56,0,8,47
+m2:places,instructions,390,1,standard,en,0,1,Watch an example,true,736,56,0,5,56
+m2:places,easiest_level,390,1,standard,en,0,1,A helper listens and marks it,true,386,56,0,8,47
+m2:places,instructions,320,1,standard,en,0,1.31,Watch an example,true,630,56,0,5,56
+m2:places,easiest_level,320,1,standard,en,0,1.25,A helper listens and marks it,true,426,56,0,8,47
+m2:shopping,instructions,390,1,standard,en,0,1,Watch an example,true,736,56,0,5,55
+m2:shopping,easiest_level,390,1,standard,en,0,1,A helper listens and marks it,true,386,56,0,8,46
+m2:shopping,instructions,320,1,standard,en,0,1.31,Watch an example,true,630,56,0,5,55
+m2:shopping,easiest_level,320,1,standard,en,0,1.25,A helper listens and marks it,true,426,56,0,8,46
+m2:facename,instructions,390,1,standard,en,0,1,Watch an example,true,736,56,0,5,56
+m2:facename,easiest_level,390,1,standard,en,0,1,A helper listens and marks it,true,386,56,0,8,47
+m2:facename,instructions,320,1,standard,en,0,1.31,Watch an example,true,630,56,0,5,56
+m2:facename,easiest_level,320,1,standard,en,0,1.25,A helper listens and marks it,true,426,56,0,8,47
+m2:story,instructions,390,1,standard,en,0,1,Watch an example,true,736,56,0,5,55
+m2:story,easiest_level,390,1,standard,en,0,1,A helper listens and marks it,true,386,56,0,8,46
+m2:story,instructions,320,1,standard,en,0,1.31,Watch an example,true,630,56,0,5,55
+m2:story,easiest_level,320,1,standard,en,0,1.25,A helper listens and marks it,true,426,56,0,8,46
+m2:message,instructions,390,1,standard,en,0,1,Watch an example,true,736,56,0,5,55
+m2:message,easiest_level,390,1,standard,en,0,1,A helper listens and marks it,true,386,56,0,8,46
+m2:message,instructions,320,1,standard,en,0,1.35,Watch an example,true,630,56,0,5,55
+m2:message,easiest_level,320,1,standard,en,0,1.29,A helper listens and marks it,true,453,56,0,8,46
+m2:spaced,instructions,390,1,standard,en,0,1,Watch an example,true,614,56,0,5,42
+m2:spaced,easiest_level,390,1,standard,en,0,1,A helper listens and marks it,true,386,56,0,8,46
+m2:spaced,instructions,320,1,standard,en,0,1.18,Watch an example,true,630,56,0,5,42
+m2:spaced,easiest_level,320,1,standard,en,0,1.25,A helper listens and marks it,true,426,56,0,8,46
+m2:prospective,instructions,390,1,standard,en,0,1,Watch an example,true,614,56,0,5,43
+m2:prospective,easiest_level,390,1,standard,en,0,1,Start,true,501,56,0,5,30
+m2:prospective,instructions,320,1,standard,en,0,1.22,Watch an example,true,630,56,0,5,43
+m2:prospective,easiest_level,320,1,standard,en,0,1.04,Start,true,564,56,0,5,30
+m3:tiles,instructions,390,1,standard,en,0,1,Watch an example,true,614,56,0,5,43
+m3:tiles,easiest_level,390,1,standard,en,0,1.02,Undo,true,740,56,0,15,23
+m3:tiles,instructions,320,1,standard,en,0,1.22,Watch an example,true,630,56,0,5,43
+m3:tiles,easiest_level,320,1,standard,en,0,1.27,Undo,false,697,56,0,15,23
+m3:numbers,instructions,390,1,standard,en,0,1,Watch an example,true,604,56,0,5,35
+m3:numbers,easiest_level,390,1,standard,en,0,1,Undo,true,560,56,0,16,26
+m3:numbers,instructions,320,1,standard,en,0,1.1,Watch an example,true,604,56,0,5,35
+m3:numbers,easiest_level,320,1,standard,en,0,1.06,Undo,true,560,56,0,16,26
+m3:heard,instructions,390,1,standard,en,0,1,Watch an example,true,604,56,0,5,39
+m3:heard,easiest_level,390,1,standard,en,0,1,Undo,true,560,56,0,16,26
+m3:heard,instructions,320,1,standard,en,0,1.16,Watch an example,true,630,56,0,5,39
+m3:heard,easiest_level,320,1,standard,en,0,1.06,Undo,true,560,56,0,16,26
+m3:back,instructions,390,1,standard,en,0,1,Watch an example,true,604,56,0,5,37
+m3:back,easiest_level,390,1,standard,en,0,1,Undo,true,560,56,0,16,22
+m3:back,instructions,320,1,standard,en,0,1.16,Watch an example,true,630,56,0,5,37
+m3:back,easiest_level,320,1,standard,en,0,1.06,Undo,true,560,56,0,16,22
+m3:nback,instructions,390,1,standard,en,0,1,Watch an example,true,614,56,0,5,41
+m3:nback,easiest_level,390,1,standard,en,0,1,Same,true,474,56,0,6,22
+m3:nback,instructions,320,1,standard,en,0,1.16,Watch an example,true,630,56,0,5,41
+m3:nback,easiest_level,320,1,standard,en,0,1,Same,true,500,56,0,6,22
+m3:follow,instructions,390,1,standard,en,0,1,Watch an example,true,641,56,0,5,48
+m3:follow,easiest_level,390,1,standard,en,0,1,Undo,true,690,56,0,9,36
+m3:follow,instructions,320,1,standard,en,0,1.27,Watch an example,true,630,56,0,5,48
+m3:follow,easiest_level,320,1,standard,en,0,1.26,Undo,false,690,56,0,9,36
+m4:cards,instructions,390,1,standard,en,0,1,Watch an example,true,578,56,0,5,38
+m4:cards,easiest_level,390,1,standard,en,0,1,Blue,true,461,56,0,6,20
+m4:cards,instructions,320,1,standard,en,0,1.12,Watch an example,true,614,56,0,5,38
+m4:cards,easiest_level,320,1,standard,en,0,1,Blue,true,498,56,0,6,20
+m4:cardshard,instructions,390,1,standard,en,0,1,Watch an example,true,713,56,0,5,54
+m4:cardshard,easiest_level,390,1,standard,en,0,1,Blue,true,487,56,0,8,25
+m4:cardshard,instructions,320,1,standard,en,0,1.27,Watch an example,true,630,56,0,5,54
+m4:cardshard,easiest_level,320,1,standard,en,0,1.07,Blue,true,487,56,0,8,25
+m4:pictures,instructions,390,1,standard,en,0,1,Watch an example,true,604,56,0,5,42
+m4:pictures,easiest_level,390,1,standard,en,0,1,Fruit,true,431,56,0,6,24
+m4:pictures,instructions,320,1,standard,en,0,1.16,Watch an example,true,630,56,0,5,42
+m4:pictures,easiest_level,320,1,standard,en,0,1,Fruit,true,468,56,0,6,24
+m4:household,instructions,390,1,standard,en,0,1,Watch an example,true,641,56,0,5,43
+m4:household,easiest_level,390,1,standard,en,0,1,Animal,true,564,56,0,6,26
+m4:household,instructions,320,1,standard,en,0,1.16,Watch an example,true,630,56,0,5,43
+m4:household,easiest_level,320,1,standard,en,0,1.06,Animal,true,564,56,0,6,26
+m1:tricky,instructions,390,1.5,supported,hi,0,1.63,उदाहरण देखें,true,834,64,0,3,72
+m1:tricky,easiest_level,390,1.5,supported,hi,0,1,कार,true,477,64,0,4,20
+m1:tricky,instructions,320,1,standard,en,0,1.48,Watch an example,true,630,56,0,5,59
+m1:tricky,easiest_level,320,1,standard,en,0,1,Car,true,456,56,0,6,21
+m1:tricky,instructions,320,1.5,standard,en,0,2.74,Watch an example,true,630,56,0,5,59
+m1:tricky,easiest_level,320,1.5,standard,en,0,1.27,Car,false,673,56,0,6,21
+m1:tricky,instructions,360,1,standard,en,0,1.08,Watch an example,true,808,56,0,5,59
+m1:tricky,easiest_level,360,1,standard,en,0,1,Car,true,456,56,0,6,21
+m1:tricky,instructions,360,1.5,standard,en,0,1.83,Watch an example,true,834,56,0,5,59
+m1:tricky,easiest_level,360,1.5,standard,en,0,1,Car,true,673,56,0,6,21
+m1:tricky,instructions,390,1,standard,en,0,1.08,Watch an example,true,808,56,0,5,59
+m1:tricky,easiest_level,390,1,standard,en,0,1,Car,true,456,56,0,6,21
+m1:tricky,instructions,390,1.5,standard,en,0,1.71,Watch an example,true,834,56,0,5,59
+m1:tricky,easiest_level,390,1.5,standard,en,0,1,Car,true,615,56,0,6,21
+m1:tricky,instructions,430,1,standard,en,0,1.03,Watch an example,true,767,56,0,5,64
+m1:tricky,easiest_level,430,1,standard,en,0,1,Car,true,487,56,0,6,26
+m1:tricky,instructions,430,1.5,standard,en,0,1.72,Watch an example,true,834,56,0,5,64
+m1:tricky,easiest_level,430,1.5,standard,en,0,1,Car,true,675,56,0,6,26
+m1:tricky,instructions,768,1,standard,en,0,1,Watch an example,true,625,56,0,5,64
+m1:tricky,easiest_level,768,1,standard,en,0,1,Car,true,361,56,0,6,26
+m1:tricky,instructions,768,1.5,standard,en,0,1.02,Watch an example,true,924,56,0,5,64
+m1:tricky,easiest_level,768,1.5,standard,en,0,1,Car,true,469,56,0,6,26
+m1:tricky,instructions,1280,1,standard,en,0,1,Watch an example,true,625,56,0,5,64
+m1:tricky,easiest_level,1280,1,standard,en,0,1,Car,true,361,56,0,6,26
+m1:tricky,instructions,1280,1.5,standard,en,0,1.02,Watch an example,true,924,56,0,5,64
+m1:tricky,easiest_level,1280,1.5,standard,en,0,1,Car,true,469,56,0,6,26
+m2:prospective,instructions,390,1.5,supported,hi,0,1.3,उदाहरण देखें,true,834,64,0,3,52
+m2:prospective,easiest_level,390,1.5,supported,hi,0,1,शुरू करें,true,581,64,0,3,28
+m2:prospective,instructions,320,1,standard,en,0,1.22,Watch an example,true,630,56,0,5,43
+m2:prospective,easiest_level,320,1,standard,en,0,1.04,Start,true,564,56,0,5,30
+m2:prospective,instructions,320,1.5,standard,en,0,2.01,Watch an example,true,630,56,0,5,43
+m2:prospective,easiest_level,320,1.5,standard,en,0,1.7,Start,true,630,56,0,5,30
+m2:prospective,instructions,360,1,standard,en,0,1,Watch an example,true,651,56,0,5,43
+m2:prospective,easiest_level,360,1,standard,en,0,1,Start,true,537,56,0,5,30
+m2:prospective,instructions,360,1.5,standard,en,0,1.4,Watch an example,true,834,56,0,5,43
+m2:prospective,easiest_level,360,1.5,standard,en,0,1.22,Start,true,834,56,0,5,30
+m2:prospective,instructions,390,1,standard,en,0,1,Watch an example,true,614,56,0,5,43
+m2:prospective,easiest_level,390,1,standard,en,0,1,Start,true,501,56,0,5,30
+m2:prospective,instructions,390,1.5,standard,en,0,1.35,Watch an example,true,834,56,0,5,43
+m2:prospective,easiest_level,390,1.5,standard,en,0,1.09,Start,true,798,56,0,5,30
+m2:prospective,instructions,430,1,standard,en,0,1,Watch an example,true,609,56,0,5,48
+m2:prospective,easiest_level,430,1,standard,en,0,1,Start,true,532,56,0,5,35
+m2:prospective,instructions,430,1.5,standard,en,0,1.36,Watch an example,true,834,56,0,5,48
+m2:prospective,easiest_level,430,1.5,standard,en,0,1.1,Start,true,804,56,0,5,35
+m2:prospective,instructions,768,1,standard,en,0,1,Watch an example,true,504,56,0,5,48
+m2:prospective,easiest_level,768,1,standard,en,0,1,Start,true,409,56,0,5,35
+m2:prospective,instructions,768,1.5,standard,en,0,1,Watch an example,true,698,56,0,5,48
+m2:prospective,easiest_level,768,1.5,standard,en,0,1,Start,true,568,56,0,5,35
+m2:prospective,instructions,1280,1,standard,en,0,1,Watch an example,true,504,56,0,5,48
+m2:prospective,easiest_level,1280,1,standard,en,0,1,Start,true,409,56,0,5,35
+m2:prospective,instructions,1280,1.5,standard,en,0,1,Watch an example,true,698,56,0,5,48
+m2:prospective,easiest_level,1280,1.5,standard,en,0,1,Start,true,568,56,0,5,35
+m3:follow,instructions,390,1.5,supported,hi,0,1.36,उदाहरण देखें,true,834,64,0,3,59
+m3:follow,easiest_level,390,1.5,supported,hi,0,1.01,वापस,true,717,64,0,7,32
+m3:follow,instructions,320,1,standard,en,0,1.27,Watch an example,true,630,56,0,5,48
+m3:follow,easiest_level,320,1,standard,en,0,1.26,Undo,false,690,56,0,9,36
+m3:follow,instructions,320,1.5,standard,en,0,2.1,Watch an example,true,630,56,0,5,48
+m3:follow,easiest_level,320,1.5,standard,en,0,1.69,Undo,false,942,56,0,9,36
+m3:follow,instructions,360,1,standard,en,0,1,Watch an example,true,713,56,0,5,48
+m3:follow,easiest_level,360,1,standard,en,0,1,Undo,true,690,56,0,9,36
+m3:follow,instructions,360,1.5,standard,en,0,1.47,Watch an example,true,834,56,0,5,48
+m3:follow,easiest_level,360,1.5,standard,en,0,1.26,Undo,false,927,56,0,9,36
+m3:follow,instructions,390,1,standard,en,0,1,Watch an example,true,641,56,0,5,48
+m3:follow,easiest_level,390,1,standard,en,0,1,Undo,true,690,56,0,9,36
+m3:follow,instructions,390,1.5,standard,en,0,1.42,Watch an example,true,834,56,0,5,48
+m3:follow,easiest_level,390,1.5,standard,en,0,1.24,Undo,false,913,56,0,9,36
+m3:follow,instructions,430,1,standard,en,0,1,Watch an example,true,645,56,0,5,53
+m3:follow,easiest_level,430,1,standard,en,0,1,Undo,true,695,56,0,9,41
+m3:follow,instructions,430,1.5,standard,en,0,1.36,Watch an example,true,834,56,0,5,53
+m3:follow,easiest_level,430,1.5,standard,en,0,1.32,Undo,false,973,56,0,9,41
+m3:follow,instructions,768,1,standard,en,0,1,Watch an example,true,533,56,0,5,53
+m3:follow,easiest_level,768,1,standard,en,0,1,Undo,true,464,56,0,9,41
+m3:follow,instructions,768,1.5,standard,en,0,1,Watch an example,true,698,56,0,5,53
+m3:follow,easiest_level,768,1.5,standard,en,0,1,Undo,true,705,56,0,9,41
+m3:follow,instructions,1280,1,standard,en,0,1,Watch an example,true,533,56,0,5,53
+m3:follow,easiest_level,1280,1,standard,en,0,1,Undo,true,464,56,0,9,41
+m3:follow,instructions,1280,1.5,standard,en,0,1,Watch an example,true,698,56,0,5,53
+m3:follow,easiest_level,1280,1.5,standard,en,0,1,Undo,true,705,56,0,9,41
+m4:arrows,instructions,390,1.5,supported,hi,0,1.34,उदाहरण देखें,true,834,64,0,3,57
+m4:arrows,easiest_level,390,1.5,supported,hi,0,1,← बाएँ,true,570,64,0,4,29
+m4:arrows,instructions,320,1,standard,en,0,1.1,Watch an example,true,604,56,0,5,42
+m4:arrows,easiest_level,320,1,standard,en,0,1,← Left,true,494,56,0,6,27
+m4:arrows,instructions,320,1.5,standard,en,0,1.91,Watch an example,true,630,56,0,5,42
+m4:arrows,easiest_level,320,1.5,standard,en,0,1.41,← Left,false,767,56,0,6,27
+m4:arrows,instructions,360,1,standard,en,0,1,Watch an example,true,604,56,0,5,42
+m4:arrows,easiest_level,360,1,standard,en,0,1,← Left,true,494,56,0,6,27
+m4:arrows,instructions,360,1.5,standard,en,0,1.27,Watch an example,true,834,56,0,5,42
+m4:arrows,easiest_level,360,1.5,standard,en,0,1,← Left,true,692,56,0,6,27
+m4:arrows,instructions,390,1,standard,en,0,1,Watch an example,true,604,56,0,5,42
+m4:arrows,easiest_level,390,1,standard,en,0,1,← Left,true,494,56,0,6,27
+m4:arrows,instructions,390,1.5,standard,en,0,1.22,Watch an example,true,834,56,0,5,42
+m4:arrows,easiest_level,390,1.5,standard,en,0,1,← Left,true,633,56,0,6,27
+m4:arrows,instructions,430,1,standard,en,0,1,Watch an example,true,609,56,0,5,47
+m4:arrows,easiest_level,430,1,standard,en,0,1,← Left,true,511,56,0,6,32
+m4:arrows,instructions,430,1.5,standard,en,0,1.3,Watch an example,true,834,56,0,5,47
+m4:arrows,easiest_level,430,1.5,standard,en,0,1,← Left,true,705,56,0,6,32
+m4:arrows,instructions,768,1,standard,en,0,1,Watch an example,true,504,56,0,5,47
+m4:arrows,easiest_level,768,1,standard,en,0,1,← Left,true,414,56,0,6,32
+m4:arrows,instructions,768,1.5,standard,en,0,1,Watch an example,true,706,56,0,5,47
+m4:arrows,easiest_level,768,1.5,standard,en,0,1,← Left,true,466,56,0,6,32
+m4:arrows,instructions,1280,1,standard,en,0,1,Watch an example,true,504,56,0,5,47
+m4:arrows,easiest_level,1280,1,standard,en,0,1,← Left,true,414,56,0,6,32
+m4:arrows,instructions,1280,1.5,standard,en,0,1,Watch an example,true,706,56,0,5,47
+m4:arrows,easiest_level,1280,1.5,standard,en,0,1,← Left,true,466,56,0,6,32
+m5:odd,instructions,390,1.5,supported,hi,0,1.34,उदाहरण देखें,true,834,64,0,3,55
+m5:odd,easiest_level,390,1.5,supported,hi,0,1,आकार 1,true,492,64,0,5,20
+m5:odd,instructions,320,1,standard,en,0,1.16,Watch an example,true,630,56,0,5,41
+m5:odd,easiest_level,320,1,standard,en,0,1.05,Shape 1,true,430,56,0,7,21
+m5:odd,instructions,320,1.5,standard,en,0,1.93,Watch an example,true,630,56,0,5,41
+m5:odd,easiest_level,320,1.5,standard,en,0,1.4,Shape 1,true,630,56,0,7,21
+m5:odd,instructions,360,1,standard,en,0,1,Watch an example,true,578,56,0,5,41
+m5:odd,easiest_level,360,1,standard,en,0,1,Shape 1,true,404,56,0,7,21
+m5:odd,instructions,360,1.5,standard,en,0,1.34,Watch an example,true,834,56,0,5,41
+m5:odd,easiest_level,360,1.5,standard,en,0,1.06,Shape 1,true,630,56,0,7,21
+m5:odd,instructions,390,1,standard,en,0,1,Watch an example,true,578,56,0,5,41
+m5:odd,easiest_level,390,1,standard,en,0,1,Shape 1,true,404,56,0,7,21
+m5:odd,instructions,390,1.5,standard,en,0,1.29,Watch an example,true,834,56,0,5,41
+m5:odd,easiest_level,390,1.5,standard,en,0,1.06,Shape 1,true,630,56,0,7,21
+m5:odd,instructions,430,1,standard,en,0,1,Watch an example,true,609,56,0,5,46
+m5:odd,easiest_level,430,1,standard,en,0,1,Shape 1,true,435,56,0,7,26
+m5:odd,instructions,430,1.5,standard,en,0,1.23,Watch an example,true,834,56,0,5,46
+m5:odd,easiest_level,430,1.5,standard,en,0,1,Shape 1,true,632,56,0,7,26
+m5:odd,instructions,768,1,standard,en,0,1,Watch an example,true,533,56,0,5,46
+m5:odd,easiest_level,768,1,standard,en,0,1,Shape 1,true,338,56,0,7,26
+m5:odd,instructions,768,1.5,standard,en,0,1,Watch an example,true,698,56,0,5,46
+m5:odd,easiest_level,768,1.5,standard,en,0,1,Shape 1,true,392,56,0,7,26
+m5:odd,instructions,1280,1,standard,en,0,1,Watch an example,true,533,56,0,5,46
+m5:odd,easiest_level,1280,1,standard,en,0,1,Shape 1,true,338,56,0,7,26
+m5:odd,instructions,1280,1.5,standard,en,0,1,Watch an example,true,698,56,0,5,46
+m5:odd,easiest_level,1280,1.5,standard,en,0,1,Shape 1,true,392,56,0,7,26
+m6:sort,instructions,390,1.5,supported,hi,0,1.15,उदाहरण देखें,true,834,64,0,3,47
+m6:sort,easiest_level,390,1.5,supported,hi,0,1,bucket,true,364,64,0,9,20
+m6:sort,instructions,320,1,standard,en,0,1.09,Watch an example,true,592,56,0,5,34
+m6:sort,easiest_level,320,1,standard,en,0,1.21,clock,true,396,56,0,11,23
+m6:sort,instructions,320,1.5,standard,en,0,1.74,Watch an example,true,630,56,0,5,34
+m6:sort,easiest_level,320,1.5,standard,en,0,1.57,clock,true,594,56,0,11,23
+m6:sort,instructions,360,1,standard,en,0,1,Watch an example,true,530,56,0,5,34
+m6:sort,easiest_level,360,1,standard,en,0,1,clock,true,370,56,0,11,23
+m6:sort,instructions,360,1.5,standard,en,0,1.13,Watch an example,true,832,56,0,5,34
+m6:sort,easiest_level,360,1.5,standard,en,0,1.12,clock,true,535,56,0,11,23
+m6:sort,instructions,390,1,standard,en,0,1,Watch an example,true,530,56,0,5,34
+m6:sort,easiest_level,390,1,standard,en,0,1,clock,true,370,56,0,11,23
+m6:sort,instructions,390,1.5,standard,en,0,1.08,Watch an example,true,788,56,0,5,34
+m6:sort,easiest_level,390,1.5,standard,en,0,1.12,clock,true,535,56,0,11,23
+m6:sort,instructions,430,1,standard,en,0,1,Watch an example,true,561,56,0,5,39
+m6:sort,easiest_level,430,1,standard,en,0,1,clock,true,362,56,0,11,28
+m6:sort,instructions,430,1.5,standard,en,0,1.15,Watch an example,true,834,56,0,5,39
+m6:sort,easiest_level,430,1.5,standard,en,0,1.08,clock,true,595,56,0,11,28
+m6:sort,instructions,768,1,standard,en,0,1,Watch an example,true,484,56,0,5,39
+m6:sort,easiest_level,768,1,standard,en,0,1,clock,true,304,56,0,11,28
+m6:sort,instructions,768,1.5,standard,en,0,1,Watch an example,true,576,56,0,5,39
+m6:sort,easiest_level,768,1.5,standard,en,0,1,clock,true,356,56,0,11,28
+m6:sort,instructions,1280,1,standard,en,0,1,Watch an example,true,484,56,0,5,39
+m6:sort,easiest_level,1280,1,standard,en,0,1,clock,true,304,56,0,11,28
+m6:sort,instructions,1280,1.5,standard,en,0,1,Watch an example,true,576,56,0,5,39
+m6:sort,easiest_level,1280,1.5,standard,en,0,1,clock,true,356,56,0,11,28
+m7:lessons,instructions,390,1.5,supported,hi,0,1.09,शुरू करें,true,794,64,0,3,43
+m7:lessons,easiest_level,390,1.5,supported,hi,0,1.2,मैंने पढ़ लिया,true,834,64,0,3,60
+m7:lessons,instructions,320,1,standard,en,0,1,Start,true,466,56,0,5,21
+m7:lessons,easiest_level,320,1,standard,en,0,1.35,I have read this,true,630,56,0,5,57
+m7:lessons,instructions,320,1.5,standard,en,0,1.35,Start,true,630,56,0,5,21
+m7:lessons,easiest_level,320,1.5,standard,en,0,2.43,I have read this,true,630,56,0,5,57
+m7:lessons,instructions,360,1,standard,en,0,1,Start,true,464,56,0,5,21
+m7:lessons,easiest_level,360,1,standard,en,0,1,I have read this,true,687,56,0,5,57
+m7:lessons,instructions,360,1.5,standard,en,0,1,Start,true,693,56,0,5,21
+m7:lessons,easiest_level,360,1.5,standard,en,0,1.73,I have read this,true,834,56,0,5,57
+m7:lessons,instructions,390,1,standard,en,0,1,Start,true,464,56,0,5,21
+m7:lessons,easiest_level,390,1,standard,en,0,1,I have read this,true,655,56,0,5,57
+m7:lessons,instructions,390,1.5,standard,en,0,1,Start,true,693,56,0,5,21
+m7:lessons,easiest_level,390,1.5,standard,en,0,1.53,I have read this,true,834,56,0,5,57
+m7:lessons,instructions,430,1,standard,en,0,1,Start,true,524,56,0,5,26
+m7:lessons,easiest_level,430,1,standard,en,0,1,I have read this,true,679,56,0,5,62
+m7:lessons,instructions,430,1.5,standard,en,0,1,Start,true,661,56,0,5,26
+m7:lessons,easiest_level,430,1.5,standard,en,0,1.49,I have read this,true,834,56,0,5,62
+m7:lessons,instructions,768,1,standard,en,0,1,Start,true,419,56,0,5,26
+m7:lessons,easiest_level,768,1,standard,en,0,1,I have read this,true,482,56,0,5,62
+m7:lessons,instructions,768,1.5,standard,en,0,1,Start,true,522,56,0,5,26
+m7:lessons,easiest_level,768,1.5,standard,en,0,1,I have read this,true,713,56,0,5,62
+m7:lessons,instructions,1280,1,standard,en,0,1,Start,true,419,56,0,5,26
+m7:lessons,easiest_level,1280,1,standard,en,0,1,I have read this,true,482,56,0,5,62
+m7:lessons,instructions,1280,1.5,standard,en,0,1,Start,true,522,56,0,5,26
+m7:lessons,easiest_level,1280,1.5,standard,en,0,1,I have read this,true,713,56,0,5,62
+m8:staysafe,instructions,390,1.5,supported,hi,0,1.35,उदाहरण देखें,true,834,64,0,3,54
+m8:staysafe,easiest_level,390,1.5,supported,hi,0,1.45,बाद में फ़ोन करने को कहें,true,836,64,0,5,69
+m8:staysafe,instructions,320,1,standard,en,0,1.18,Watch an example,true,630,56,0,5,41
+m8:staysafe,easiest_level,320,1,standard,en,0,1.62,"Disconnect. There is no \digital arrest\""""",false,751,56,0,7,68
+m8:staysafe,instructions,320,1.5,standard,en,0,2.02,Watch an example,true,630,56,0,5,41
+m8:staysafe,easiest_level,320,1.5,standard,en,0,2.83,"Disconnect. There is no \digital arrest\""""",false,1446,56,0,7,68
+m8:staysafe,instructions,360,1,standard,en,0,1,Watch an example,true,614,56,0,5,41
+m8:staysafe,easiest_level,360,1,standard,en,0,1.14,"Disconnect. There is no \digital arrest\""""",true,686,56,0,7,68
+m8:staysafe,instructions,360,1.5,standard,en,0,1.41,Watch an example,true,834,56,0,5,41
+m8:staysafe,easiest_level,360,1.5,standard,en,0,2,"Disconnect. There is no \digital arrest\""""",false,1352,56,0,7,68
+m8:staysafe,instructions,390,1,standard,en,0,1,Watch an example,true,614,56,0,5,41
+m8:staysafe,easiest_level,390,1,standard,en,0,1.1,"Disconnect. There is no \digital arrest\""""",true,649,56,0,7,68
+m8:staysafe,instructions,390,1.5,standard,en,0,1.3,Watch an example,true,834,56,0,5,41
+m8:staysafe,easiest_level,390,1.5,standard,en,0,1.75,"Disconnect. There is no \digital arrest\""""",false,1145,56,0,7,68
+m8:staysafe,instructions,430,1,standard,en,0,1,Watch an example,true,637,56,0,5,46
+m8:staysafe,easiest_level,430,1,standard,en,0,1.09,"Disconnect. There is no \digital arrest\""""",true,644,56,0,7,73
+m8:staysafe,instructions,430,1.5,standard,en,0,1.26,Watch an example,true,834,56,0,5,46
+m8:staysafe,easiest_level,430,1.5,standard,en,0,1.78,"Disconnect. There is no \digital arrest\""""",false,1167,56,0,7,73
+m8:staysafe,instructions,768,1,standard,en,0,1,Watch an example,true,488,56,0,5,46
+m8:staysafe,easiest_level,768,1,standard,en,0,1,"Disconnect. There is no \digital arrest\""""",true,431,56,0,7,73
+m8:staysafe,instructions,768,1.5,standard,en,0,1,Watch an example,true,682,56,0,5,46
+m8:staysafe,easiest_level,768,1.5,standard,en,0,1,"Disconnect. There is no \digital arrest\""""",true,682,56,0,7,73
+m8:staysafe,instructions,1280,1,standard,en,0,1,Watch an example,true,488,56,0,5,46
+m8:staysafe,easiest_level,1280,1,standard,en,0,1,"Disconnect. There is no \digital arrest\""""",true,431,56,0,7,73
+m8:staysafe,instructions,1280,1.5,standard,en,0,1,Watch an example,true,682,56,0,5,46
+m8:staysafe,easiest_level,1280,1.5,standard,en,0,1,"Disconnect. There is no \digital arrest\""""",true,682,56,0,7,73
+m4:kitchen,instructions,390,1,standard,en,0,1,Watch an example,true,578,56,0,5,38
+m4:kitchen,easiest_level,390,1,standard,en,0,1,Food,true,453,56,0,6,20
+m4:kitchen,instructions,320,1,standard,en,0,1.16,Watch an example,true,630,56,0,5,38
+m4:kitchen,easiest_level,320,1,standard,en,0,1,Food,true,516,56,0,6,20
+m4:numlet,instructions,390,1,standard,en,0,1,Watch an example,true,604,56,0,5,42
+m4:numlet,easiest_level,390,1,standard,en,0,1,Vowel (A E I O U),true,507,56,0,6,32
+m4:numlet,instructions,320,1,standard,en,0,1.2,Watch an example,true,630,56,0,5,42
+m4:numlet,easiest_level,320,1,standard,en,0,1.08,Vowel (A E I O U),true,573,56,0,6,32
+m4:colour,instructions,390,1,standard,en,0,1,Watch an example,true,626,56,0,5,45
+m4:colour,easiest_level,390,1,standard,en,0,1,RED,true,463,56,0,8,24
+m4:colour,instructions,320,1,standard,en,0,1.29,Watch an example,true,630,56,0,5,45
+m4:colour,easiest_level,320,1,standard,en,0,1.18,RED,true,529,56,0,8,24
+m4:arrows,instructions,390,1,standard,en,0,1,Watch an example,true,604,56,0,5,42
+m4:arrows,easiest_level,390,1,standard,en,0,1,← Left,true,494,56,0,6,27
+m4:arrows,instructions,320,1,standard,en,0,1.1,Watch an example,true,604,56,0,5,42
+m4:arrows,easiest_level,320,1,standard,en,0,1,← Left,true,494,56,0,6,27
+m5:match,instructions,390,1,standard,en,0,1,Watch an example,true,493,56,0,5,25
+m5:match,easiest_level,390,1,standard,en,0,1,fish,true,461,56,0,7,18
+m5:match,instructions,320,1,standard,en,0,1,Watch an example,true,519,56,0,5,25
+m5:match,easiest_level,320,1,standard,en,0,1.17,fish,true,526,56,0,7,18
+m5:pattern,instructions,390,1,standard,en,0,1,Watch an example,true,651,56,0,5,45
+m5:pattern,easiest_level,390,1,standard,en,0,1,Done,true,726,56,0,14,21
+m5:pattern,instructions,320,1,standard,en,0,1.23,Watch an example,true,630,56,0,5,45
+m5:pattern,easiest_level,320,1,standard,en,0,1.19,Done,false,656,56,0,14,21
+m5:rotate,instructions,390,1,standard,en,0,1,Watch an example,true,651,56,0,5,48
+m5:rotate,easiest_level,390,1,standard,en,0,1,Shape 1,true,620,56,0,6,23
+m5:rotate,instructions,320,1,standard,en,0,1.23,Watch an example,true,630,56,0,5,48
+m5:rotate,easiest_level,320,1,standard,en,0,1.21,Shape 1,false,659,56,0,6,23
+m5:odd,instructions,390,1,standard,en,0,1,Watch an example,true,578,56,0,5,41
+m5:odd,easiest_level,390,1,standard,en,0,1,Shape 1,true,404,56,0,7,21
+m5:odd,instructions,320,1,standard,en,0,1.16,Watch an example,true,630,56,0,5,41
+m5:odd,easiest_level,320,1,standard,en,0,1.05,Shape 1,true,430,56,0,7,21
+m6:category,instructions,390,1,standard,en,0,1,Watch an example,true,578,56,0,5,38
+m6:category,easiest_level,390,1,standard,en,0,1,"Say it aloud, then check it myself",true,395,56,0,8,46
+m6:category,instructions,320,1,standard,en,0,1.06,Watch an example,true,578,56,0,5,38
+m6:category,easiest_level,320,1,standard,en,0,1.25,A helper listens and marks it,true,426,56,0,8,46
+m6:letter,instructions,390,1,standard,en,0,1,Watch an example,true,578,56,0,5,40
+m6:letter,easiest_level,390,1,standard,en,0,1,A helper listens and marks it,true,386,56,0,8,46
+m6:letter,instructions,320,1,standard,en,0,1.12,Watch an example,true,614,56,0,5,40
+m6:letter,easiest_level,320,1,standard,en,0,1.25,A helper listens and marks it,true,426,56,0,8,46
+m6:naming,instructions,390,1,standard,en,0,1,Watch an example,true,614,56,0,5,42
+m6:naming,easiest_level,390,1,standard,en,0,1,A helper listens and marks it,true,386,56,0,8,47
+m6:naming,instructions,320,1,standard,en,0,1.12,Watch an example,true,614,56,0,5,42
+m6:naming,easiest_level,320,1,standard,en,0,1.25,A helper listens and marks it,true,426,56,0,8,47
+m6:gap,instructions,390,1,standard,en,0,1,Watch an example,true,530,56,0,5,33
+m6:gap,easiest_level,390,1,standard,en,0,1,A helper listens and marks it,true,386,56,0,8,47
+m6:gap,instructions,320,1,standard,en,0,1.03,Watch an example,true,556,56,0,5,33
+m6:gap,easiest_level,320,1,standard,en,0,1.29,A helper listens and marks it,true,453,56,0,8,47
+m6:sort,instructions,390,1,standard,en,0,1,Watch an example,true,530,56,0,5,34
+m6:sort,easiest_level,390,1,standard,en,0,1,clock,true,370,56,0,11,23
+m6:sort,instructions,320,1,standard,en,0,1.09,Watch an example,true,592,56,0,5,34
+m6:sort,easiest_level,320,1,standard,en,0,1.21,clock,true,396,56,0,11,23
+m7:checkin,instructions,390,1,standard,en,0,1,Watch an example,true,585,56,0,5,41
+m7:checkin,easiest_level,390,1,standard,en,0,1.07,✓ Done on my own,true,382,56,0,10,43
+m7:checkin,instructions,320,1,standard,en,0,1.23,Watch an example,true,630,56,0,5,41
+m7:checkin,easiest_level,320,1,standard,en,0,1.46,✓ Done on my own,true,415,56,0,10,43
+m7:goals,instructions,390,1,standard,en,0,1,Start,true,501,56,0,5,26
+m7:goals,easiest_level,390,1,standard,en,0,1.54,✓ Walk for 20 minutes,true,329,56,0,15,86
+m7:goals,instructions,320,1,standard,en,0,1,Start,true,529,56,0,5,26
+m7:goals,easiest_level,320,1,standard,en,0,2.2,✓ Walk for 20 minutes,true,366,56,0,15,86
+m7:lessons,instructions,390,1,standard,en,0,1,Start,true,464,56,0,5,21
+m7:lessons,easiest_level,390,1,standard,en,0,1,I have read this,true,655,56,0,5,57
+m7:lessons,instructions,320,1,standard,en,0,1,Start,true,466,56,0,5,21
+m7:lessons,easiest_level,320,1,standard,en,0,1.13,I have read this,true,621,56,0,5,49
+m8:medbox,instructions,390,1,standard,en,0,1.11,Watch an example,true,834,56,0,5,69
+m8:medbox,easiest_level,390,1,standard,en,0,1.02,Fill the box,true,761,56,0,5,58
+m8:medbox,instructions,320,1,standard,en,0,1.62,Watch an example,true,630,56,0,5,69
+m8:medbox,easiest_level,320,1,standard,en,0,1.44,Fill the box,true,630,56,0,5,58
+m8:hisaab,instructions,390,1,standard,en,0,1,Watch an example,true,633,56,0,5,45
+m8:hisaab,easiest_level,390,1,standard,en,0,1,Check my answer,true,583,56,0,7,31
+m8:hisaab,instructions,320,1,standard,en,0,1.21,Watch an example,true,630,56,0,5,45
+m8:hisaab,easiest_level,320,1,standard,en,0,1.07,Check my answer,true,583,56,0,7,31
+m8:calendar,instructions,390,1,standard,en,0,1,Watch an example,true,522,56,0,5,35
+m8:calendar,easiest_level,390,1,standard,en,0,1,I have read them,true,434,56,0,5,28
+m8:calendar,instructions,320,1,standard,en,0,1.07,Watch an example,true,584,56,0,5,35
+m8:calendar,easiest_level,320,1,standard,en,0,1,I have read them,true,497,56,0,5,28
+m8:staysafe,instructions,390,1,standard,en,0,1,Watch an example,true,614,56,0,5,41
+m8:staysafe,easiest_level,390,1,standard,en,0,1.1,"Disconnect. There is no \digital arrest\""""",true,649,56,0,7,68
+m8:staysafe,instructions,320,1,standard,en,0,1.18,Watch an example,true,630,56,0,5,41
+m8:staysafe,easiest_level,320,1,standard,en,0,1.62,"Disconnect. There is no \digital arrest\""""",false,751,56,0,7,68

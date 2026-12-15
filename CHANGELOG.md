@@ -1,5 +1,15 @@
 # Changelog
 
+## 10.6.0-dev — patient experience and cognitive accessibility (branch `phase-2-personalization`, not deployed)
+Full notes: `CHANGELOG_10.6.md`. Audit: `docs/audit/PATIENT_USABILITY_AUDIT.md`.
+- Three interface options (Standard, Simplified, Supported), chosen by the clinician from support needs only and adjustable on the device.
+- Home screen restructured around one main action; this activity's length is labelled separately from the day's total; Start/Continue kept on screen at large text.
+- Welcome-back and offline notes; combined check-in in Simplified/Supported; helper guidance in Supported.
+- Completion "minutes remaining" contradiction fixed; review sessions can never be sent.
+- Local activity review environment (`review.html`) with deterministic synthetic data.
+- Hindi wording made more natural; 10.5 repetition figure corrected (2.30 %, rules unchanged).
+- Engine unchanged: sched-2.0, ledger-1.0, daily-2.0, adh-2.0, flags-1.1, difficulty rules.
+
 ## 10.5.0-dev — personalisation and longitudinal scheduling corrections (branch `phase-2-personalization`, not deployed)
 Corrects the findings of the independent review of 10.4. Root causes: `docs/phase2/ROOT_CAUSE_10.5.md`. Algorithms: `docs/phase2/ALGORITHMS.md` §4, §6, §8, §9.
 

@@ -54,7 +54,13 @@ The 10.4 52-week tests checked continuation and adherence bounds but never compa
 
 Repeats on consecutive training days are labelled with their justification (limited eligible activities, spaced retrieval, clinician-directed repetition), and identical full days are rejected where an alternative exists. Category and domain targeting is unchanged: a memory-priority participant practises memory every day with different memory activities. Difficulty is not changed to create variety.
 
-**Tests.** Unjustified consecutive repeats are ≤ 5 % in every profile (maximum observed 2.1 %; 0 % for the 24-activity profile).
+**Tests.** Unjustified consecutive repeats are ≤ 5 % in every profile (the unit-test threshold).
+
+> **Correction (10.6).** This paragraph originally said "maximum observed 2.1 %; 0 % for the 24-activity profile". Those figures came from a development run with 100 IDs, not from the delivered 1,000-ID CSV. The delivered `weekly-allocation-simulation.csv` shows:
+> - controlled profiles: maximum **2.30 %** (executive-dominant, 15 min × 6 days, 200 IDs)
+> - the 24-activity profile: maximum **0.01 %** (not 0 %)
+>
+> `synthetic-patients-52-week-metrics.csv` shows a maximum of **2.47 %** (patient L, supported activities only). All values stay within the ≤ 5 % threshold. The scheduling rules were not changed for this correction.
 
 ## 5. Planned versus actual exposure
 **Cause.**

@@ -242,3 +242,51 @@ fieldset { border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px
 .weekplan li { overflow-wrap: anywhere; }
 .weekplan li.today strong { color: var(--accent); }
 tr.today td { font-weight: 600; }
+
+/* ---------- 10.6 patient interface options ---------- */
+.thisact, .gdur { font-weight: 700; margin: 6px 0; }
+.gdur { font-size: .95em; color: var(--accent); }
+.plantitle { margin: 0; color: var(--ink2); font-weight: 600; }
+.datelabel { color: var(--ink2); font-weight: 400; }
+.welcomeback { background: var(--surface2, #eef4f2); border-radius: 12px; padding: 12px 14px; font-size: 1.1em; margin: 4px 0 8px; }
+.helpertip { background: #FFF7E8; color: #5A3B0B; border: 1px solid #E8C98F; border-radius: 12px; padding: 10px 14px; font-size: 1.02em; margin: 8px 0; }
+[data-theme="dark"] .helpertip { background: #3a2f1c; color: #f6e3bd; border-color: #6b5530; }
+details.moreopts { margin: 8px 0; }
+details.moreopts > summary { cursor: pointer; min-height: var(--target, 56px); display: flex; align-items: center; padding: 0 14px; border: 2px solid var(--line, #c9d3cf); border-radius: 14px; font-weight: 700; font-size: 1.05em; list-style: none; }
+details.moreopts > summary::-webkit-details-marker { display: none; }
+details.moreopts > summary::after { content: '▾'; margin-left: auto; }
+details.moreopts[open] > summary::after { content: '▴'; }
+details.moreopts > .nav, details.moreopts > .daylists { margin-top: 10px; }
+.navlite { display: grid; gap: 10px; }
+/* the level indicator is kept for data and accessibility tools but not shown in the simpler interfaces */
+.ui-simplified .glevel, .ui-supported .glevel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ui-supported .gctrl .btn { min-height: 64px; }
+/* 10.6: the primary next/start action in an activity stays in view at every text size (audit: it was below the fold
+   on the instructions screen at 390 px even with normal text) */
+.game .nextbtn { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 6; width: 100%; box-shadow: 0 8px 22px rgba(0, 0, 0, .18); }
+/* compact activity header: title and activity name on one line; duration and level on the next */
+.gtt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; min-width: 0; }
+.gtt .gtitle { flex: 0 1 auto; }
+.gtt .gsub { flex: 1 1 auto; }
+.gtt .gdur, .gtt .glevel { margin: 2px 0 0; }
+@media (max-width: 600px) {
+  .introart svg { max-height: 88px; width: auto; }
+  .gtitle { font-size: calc(21px * var(--text-scale)); }
+  .intro h2 { margin: 4px 0; }
+}
+/* 10.6 narrow screens: more room for the primary action */
+@media (max-width: 400px) {
+  .brand > span:nth-of-type(2) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .datelabel { display: none; }
+}
+.welcome .note a { display: inline-block; min-height: 44px; padding: 10px 6px; }
+.tag { font-size: 16px; }
+/* 10.6: keep Continue above the fold once the day has started */
+.hero .actrow { grid-template-columns: 56px 1fr; gap: 10px; min-height: 0; }
+.hero .actrow .art { display: flex; flex-direction: row; gap: 4px; align-items: center; overflow: hidden; }
+.hero .actrow .art svg { width: 52px; height: 52px; flex: none; }
+.hero .actrow .art svg + svg { display: none; }
+.progresscard { padding-block: 12px; }
+.progresscard .big { margin: 0 0 8px; }
+/* 10.6: the home Start/Continue button stays on screen at large text (sticky within its card) */
+.hero #startmine { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 5; box-shadow: 0 6px 18px rgba(0,0,0,.18); }

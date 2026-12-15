@@ -82,9 +82,9 @@ await t('10.4 Hindi: readiness check and programme home in natural Hindi', async
   await p.waitForSelector('text=आज आप कैसा महसूस कर रहे हैं?'); await shot(p, 'device-hi-readiness');
   for (const x of ['अभ्यास के लिए तैयार', 'थोड़ा थका हुआ', 'मुझे कुछ आसान चाहिए', 'आज आराम करना चाहूँगा']) assert(await p.isVisible(`text=${x}`), x);
   await p.getByRole('button', { name: 'अभ्यास के लिए तैयार' }).click();
-  await p.waitForSelector('text=आपके कार्यक्रम का सप्ताह 1'); assert(await p.isVisible('text=मेरी गतिविधि शुरू करें') && await p.isVisible('text=मुझे छोटा सत्र चाहिए'), 'Hindi actions');
+  await p.waitForSelector('text=आपके कार्यक्रम का सप्ताह 1'); assert(await p.isVisible('text=मेरी गतिविधि शुरू करें') && await p.isVisible('text=आज थोड़ा कम समय चाहिए'), 'Hindi actions');
   assert(await p.isVisible('text=/आज लगभग \\d+ मिनट।/'), 'Hindi minutes'); await shot(p, 'device-hi-home');
-  await p.getByRole('button', { name: 'मुझे छोटा सत्र चाहिए' }).click(); await p.getByRole('button', { name: 'लगभग 5 मिनट' }).click(); await p.waitForSelector('text=आपके कार्यक्रम का सप्ताह 1');
+  await p.getByRole('button', { name: 'आज थोड़ा कम समय चाहिए' }).click(); await p.getByRole('button', { name: 'लगभग 5 मिनट' }).click(); await p.waitForSelector('text=आपके कार्यक्रम का सप्ताह 1');
   assert(p.errors.length === 0, 'page errors: ' + p.errors.join(' | '));
   await p.context().close();
 });

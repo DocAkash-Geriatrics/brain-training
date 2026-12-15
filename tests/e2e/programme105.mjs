@@ -61,7 +61,8 @@ await t('10.5 daily progress (English): counter, remaining time, continue or com
   if (raw < 300) await addPrescribed(p, first.ref + '-extra', 300 - raw);
   await home(p);
   assert((await p.locator('#progresstext').innerText()).trim() === '5 of 15 minutes completed today. 10 minutes remaining.', 'counter: ' + await p.locator('#progresstext').innerText());
-  assert(await p.isVisible('text=Would you like to continue or come back later?'), 'continue question');
+  /* 10.6: the redundant question sentence was removed; the choice is offered by the two buttons */
+  assert(await p.isVisible('#startmine:has-text("CONTINUE MY ACTIVITIES")') && await p.isVisible('#later:has-text("Come back later")'), 'continue or come back later');
   assert(await p.isVisible('text=CONTINUE MY ACTIVITIES') && await p.isVisible('#later'), 'resume and later');
   assert(await p.locator('.donelist li').count() === 1, 'one completed activity listed'); const left = await p.locator('.leftlist li').count(); assert(left >= 2, 'remaining activities listed: ' + left);
   await shot(p, 'v105-en-progress');
@@ -90,7 +91,7 @@ await t('10.5 daily progress (Hindi): natural Hindi counter and continue questio
   await addPrescribed(p, ref, 300, { completed: true, discontinuationReason: null });
   await home(p);
   assert((await p.locator('#progresstext').innerText()).trim() === 'आज 15 में से 5 मिनट पूरे हुए। 10 मिनट बाकी हैं।', 'Hindi counter: ' + await p.locator('#progresstext').innerText());
-  assert(await p.isVisible('text=क्या आप जारी रखना चाहेंगे या बाद में आएँगे?') && await p.isVisible('text=मेरी गतिविधियाँ जारी रखें') && await p.isVisible('text=बाद में आऊँगा'), 'Hindi actions');
+  assert(await p.isVisible('text=मेरी गतिविधियाँ जारी रखें') && await p.isVisible('text=बाद में आऊँगा'), 'Hindi actions');
   await shot(p, 'v105-hi-progress'); assert(p.errors.length === 0, 'page errors: ' + p.errors.join(' | ')); await p.context().close();
 });
 await t('10.5 daily variety, weekly schedule display (participant and clinician) and fatigue adjustment across days', async () => {
